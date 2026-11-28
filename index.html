@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Item Database · BRAZZ &amp; BLOOD</title>
+<link rel="icon" type="image/png" href="https://brazzblood.github.io/favicon.png">
 <meta name="description" content="Every item you can buy or find on the BRAZZ & BLOOD DayZ servers: stats, prices and every attachment that fits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +48,24 @@
   .tagline b { color: var(--text); font-weight: 600; }
   .back { text-decoration: none; border: 1px solid var(--brass-dim); color: var(--brass); padding: 8px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
   .back:hover { background: rgba(201,162,76,.1); }
+
+  /* Shared site header (matches brazzblood.github.io) */
+  .brand h1.logo { margin: 8px 0 0 -6px; display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .brand h1.logo img { height: 74px; width: auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  .brand h1.logo .pt { font-size: 34px; line-height: 1; padding-bottom: 8px; }
+  .brand h1.logo span.pt { color: var(--text); }
+  .brand h1.logo .pt span { color: var(--blood-bright); }
+  .hbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hbtn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--blood); color: #f0d6d3; background: rgba(163,32,28,.18);
+          padding: 8px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  .hbtn:hover { background: rgba(163,32,28,.32); }
+  .hbtn svg { width: 17px; height: 17px; }
+  nav.sitenav { border-top: 1px solid var(--line); }
+  nav.sitenav .wrap { padding-top: 10px; padding-bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+  .stab { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; white-space: nowrap; text-decoration: none; color: var(--text); }
+  .stab:hover { border-color: var(--brass-dim); }
+  .stab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; margin-left: auto; }
+  .framed nav.sitenav, .framed .hbtns { display: none; }
 
   /* Controls */
   .controls { position: sticky; top: 0; z-index: 5; background: rgba(13,12,10,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
@@ -126,6 +145,11 @@
   footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 0 40px; border-top: 1px solid var(--line); }
 
   @media (max-width: 760px) {
+    .brand h1.logo img { height: 50px; }
+    .brand h1.logo .pt { font-size: 26px; padding-bottom: 4px; }
+    nav.sitenav .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav.sitenav .wrap::-webkit-scrollbar { display: none; }
+    .stab.on { margin-left: 0; }
     .brand h1 { font-size: 30px; }
     .row { grid-template-columns: 1fr auto; gap: 10px; }
     .row .minis { grid-column: 1 / -1; grid-row: 2; }
@@ -145,12 +169,28 @@
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="server">Brazz <span class="amp">&amp;</span> Blood · DayZ</div>
-      <h1>Item <span>Database</span></h1>
+      <div class="server">BRAZZ <span class="amp">&amp;</span> BLOOD · DAYZ</div>
+      <h1 class="logo"><a href="https://brazzblood.github.io/" target="_top"><img src="https://brazzblood.github.io/logo-title.png" alt="BRAZZ &amp; BLOOD" width="900" height="210"></a><span class="pt">Item <span>Database</span></span></h1>
       <div class="tagline" id="tagline">Loading items…</div>
     </div>
-    <a class="back" id="backlink" href="https://sites.google.com/view/brazzandblood" target="_top">← Back to the server site</a>
+    <div class="hbtns">
+      <a class="hbtn" href="https://discord.gg/NtS9V8tmMy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4a12.8 12.8 0 0 1-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Join the Discord</a>
+      <a class="back" id="backlink" href="https://brazzblood.github.io/" target="_top">← Server home page</a>
+    </div>
   </div>
+  <nav class="sitenav" id="sitenav"><div class="wrap">
+    <a class="stab" href="https://brazzblood.github.io/#home" target="_top">Home</a>
+    <a class="stab" href="https://brazzblood.github.io/#rules" target="_top">Rules</a>
+    <a class="stab" href="https://brazzblood.github.io/#building" target="_top">Base Building</a>
+    <a class="stab" href="https://brazzblood.github.io/#maps" target="_top">Maps &amp; DNA</a>
+    <a class="stab" href="https://brazzblood.github.io/#quests" target="_top">Quests &amp; Secrets</a>
+    <a class="stab" href="https://brazzblood.github.io/#paintball" target="_top">Paintball Arena</a>
+    <a class="stab" href="https://brazzblood.github.io/#mods" target="_top">Mod Updates</a>
+    <a class="stab" href="https://brazzblood.github.io/#help" target="_top">Help &amp; Tickets</a>
+    <a class="stab" href="https://brazzblood.github.io/#support" target="_top">Support</a>
+    <a class="stab" href="https://brazzblood.github.io/#terms" target="_top">Terms</a>
+    <a class="stab on" href="./">Item Database</a>
+  </div></nav>
 </header>
 
 <div class="controls">
@@ -242,7 +282,8 @@
   function catLabel(key) { return (catMeta[key] && catMeta[key].label) || key; }
 
   // Inside the Google Site (an embed), the back button is not needed
-  try { if (window.self !== window.top) $("backlink").style.display = "none"; } catch (e) { $("backlink").style.display = "none"; }
+  // Inside a Google Sites embed: hide the site menu and buttons (the Google Site has its own)
+  try { if (window.self !== window.top) document.body.classList.add("framed"); } catch (e) { document.body.classList.add("framed"); }
 
   // ----- Load -----
   fetch(DATA_FILE).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(function (e) {

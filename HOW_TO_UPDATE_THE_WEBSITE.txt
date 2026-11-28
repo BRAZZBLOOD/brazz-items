@@ -1,15 +1,41 @@
-BRAZZ & BLOOD ITEM DATABASE - HOW TO UPDATE THE WEBSITE
-=======================================================
+BRAZZ & BLOOD ITEM DATABASE - README / HOW TO UPDATE THE WEBSITE
+===============================================================
+This folder = your GitHub repository "brazz-items" (the item database).
+The other folder, brazzblood.github.io, = your home page. It has its own README.
 
-Your website: https://brazzblood.github.io/brazz-items/
+Your website:      https://brazzblood.github.io/brazz-items/
 Your GitHub files: https://github.com/BRAZZBLOOD/brazz-items
 
-The website is 4 files. Only ONE of them changes when your items change:
+The item database is 4 files on GitHub. Only ONE of them changes when your items change:
 
-  data.json    the item list         <- this is the one you replace
-  index.html   the page itself       (only replace it if Claude sends you a new one)
+  data.json    the item list         <- this is the one you replace after a mod run
+  index.html   the page itself       (only replace it when Claude sends you a new one)
   update.html  backup converter      (not needed with mod 1.1 and newer)
   convert.js   used by update.html
+
+
+NEW LOOK UPDATE (do this once, now)
+-----------------------------------
+The new index.html in this folder gives the item database the same header as the home page:
+your BRAZZ & BLOOD logo, a Join the Discord button, and the same menu (Home, Rules, Base Building,
+Maps & DNA, Quests & Secrets, Paintball Arena, Mod Updates, Help & Tickets, Support, Terms),
+with "Item Database" lit up. Nothing about the items, search or filters changed.
+
+Do the home page first (the other folder's README, Parts 1 to 3). The logo and the tab icon
+come from the home page, so they only show once the home page is online.
+
+1. Go to https://github.com/BRAZZBLOOD/brazz-items
+2. Click "Add file" > "Upload files".
+3. Drag in TWO files from this folder:
+      index.html
+      HOW_TO_UPDATE_THE_WEBSITE.txt   (this README, replaces the old one)
+4. Commit message:   New header to match home page
+5. Click "Commit changes".
+6. Wait 1-2 minutes, open https://brazzblood.github.io/brazz-items/ and press Ctrl+F5.
+Do NOT upload or delete data.json, update.html or convert.js. They stay as they are.
+
+Inside the Google Site: if you embed the item database in a Google Sites page, the menu and buttons
+hide themselves automatically (the Google Site has its own menu). Only the logo and the search show.
 
 
 UPDATE THE ITEMS (after adding mods, changing prices or types)
@@ -27,7 +53,8 @@ UPDATE THE ITEMS (after adding mods, changing prices or types)
      a. Go to https://github.com/BRAZZBLOOD/brazz-items
      b. Click "Add file" > "Upload files".
      c. Drag in data.json.
-     d. Click "Commit changes" at the bottom.
+     d. Commit message like:  Item update 2026-11-28
+     e. Click "Commit changes" at the bottom.
    GitHub replaces the old data.json with the new one.
 
 4. Wait 1-2 minutes, then open the website and press Ctrl+F5.
@@ -38,13 +65,19 @@ UPDATE THE PAGE (when Claude sends you a new index.html)
 --------------------------------------------------------
 Same as step 3, but drag in index.html instead.
 
+Menu changes: the menu here is a copy of the home page menu. If a tab is added, renamed or removed
+on the home page, this index.html needs the same change. Ask Claude to do both together.
+
 
 IF SOMETHING GOES WRONG
 -----------------------
 - The page says "Could not load the item list":
     data.json is missing or has a different name. It must be called exactly data.json
     and sit next to index.html (not in a folder).
-- The page still shows old items:
+- The logo is missing at the top (only the words "BRAZZ & BLOOD" show):
+    the home page isn't online yet, or logo-title.png isn't uploaded there.
+    Finish the home page README, Parts 1 to 3.
+- The page still shows old items or the old header:
     wait a few minutes and press Ctrl+F5. GitHub can take up to 10 minutes.
 - No Website folder in Output:
     the mod is older than 1.1, or Write_Website_File is 0 in 2_What_To_Pull.json,
@@ -52,6 +85,6 @@ IF SOMETHING GOES WRONG
     when every item section is on). With an older mod, open
     https://brazzblood.github.io/brazz-items/update.html instead, pick
     Output/All_Items.json, and upload the data.json it gives you.
-- Want to undo an update:
-    on GitHub, open data.json, click "History", open the older version and
+- Want to undo an update (items or page):
+    on GitHub, open the file, click "History", open the older version and
     download it with the "Download raw file" button, then upload that.
