@@ -1,0 +1,57 @@
+BRAZZ & BLOOD ITEM DATABASE - HOW TO UPDATE THE WEBSITE
+=======================================================
+
+Your website: https://brazzblood.github.io/brazz-items/
+Your GitHub files: https://github.com/BRAZZBLOOD/brazz-items
+
+The website is 4 files. Only ONE of them changes when your items change:
+
+  data.json    the item list         <- this is the one you replace
+  index.html   the page itself       (only replace it if Claude sends you a new one)
+  update.html  backup converter      (not needed with mod 1.1 and newer)
+  convert.js   used by update.html
+
+
+UPDATE THE ITEMS (after adding mods, changing prices or types)
+--------------------------------------------------------------
+1. Run the BRAZZ Item Database mod on your server:
+     - Settings/1_Main_Settings.json:  "Turned_On": 1
+       and Which_Items...: "Trader_And_Spawning"
+     - Restart the server, wait until LastRun.log says "Done".
+
+2. Get the file from your server's profile folder:
+     BRAZZ_ItemDatabase/Output/Website/data.json
+   (Only this one file. You don't upload the other Output folders.)
+
+3. Upload it to GitHub:
+     a. Go to https://github.com/BRAZZBLOOD/brazz-items
+     b. Click "Add file" > "Upload files".
+     c. Drag in data.json.
+     d. Click "Commit changes" at the bottom.
+   GitHub replaces the old data.json with the new one.
+
+4. Wait 1-2 minutes, then open the website and press Ctrl+F5.
+   The "updated" date at the top of the page shows the date of your run.
+
+
+UPDATE THE PAGE (when Claude sends you a new index.html)
+--------------------------------------------------------
+Same as step 3, but drag in index.html instead.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- The page says "Could not load the item list":
+    data.json is missing or has a different name. It must be called exactly data.json
+    and sit next to index.html (not in a folder).
+- The page still shows old items:
+    wait a few minutes and press Ctrl+F5. GitHub can take up to 10 minutes.
+- No Website folder in Output:
+    the mod is older than 1.1, or Write_Website_File is 0 in 2_What_To_Pull.json,
+    or some item sections were turned off for that run (the website file is only made
+    when every item section is on). With an older mod, open
+    https://brazzblood.github.io/brazz-items/update.html instead, pick
+    Output/All_Items.json, and upload the data.json it gives you.
+- Want to undo an update:
+    on GitHub, open data.json, click "History", open the older version and
+    download it with the "Download raw file" button, then upload that.

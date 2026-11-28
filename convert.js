@@ -9,7 +9,8 @@
     "Parts By Slot": 1, "Parts Slots": 1, "Parts Count": 1,
     "Fits Vehicles": 1, "Fits Vehicles Count": 1, "Fits On": 1, "Fits On Count": 1,
     "Fits Guns": 1, "Fits Guns Count": 1, "Magazines": 1,
-    "Used By Guns": 1, "Used By Guns Count": 1, "Sell Price": 1
+    "Used By Guns": 1, "Used By Guns Count": 1, "Sell Price": 1,
+    "Box Of Classname": 1, "Comes In Boxes": 1
   };
 
   function convert(src) {
@@ -55,6 +56,9 @@
       var extra = (it.Fits_On || []).filter(function (c) { return !covered[it.Classname + "\u0001" + c] && byClass[c] !== undefined; })
         .map(function (c) { return byClass[c]; });
       if (extra.length) o.f = extra;
+      // An ammo box links to the round inside (mod 1.1 and newer)
+      var inside = it["Box Of Classname"];
+      if (inside && byClass[inside] !== undefined) o.b = byClass[inside];
       return o;
     });
     return {

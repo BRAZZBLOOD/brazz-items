@@ -57,7 +57,7 @@
   .search input:focus { border-color: var(--brass-dim); }
   .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: .6; }
   select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 10px; max-width: 220px; }
-  .cats { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .cat { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 14px; white-space: nowrap; }
   .cat .n { color: var(--muted); font-size: 12px; margin-left: 5px; }
   .cat:hover { border-color: var(--brass-dim); }
@@ -80,6 +80,7 @@
   .mini .lab b { color: var(--text); font-weight: 600; }
   .bar { height: 5px; background: #2a251c; border-radius: 3px; overflow: hidden; margin-top: 3px; }
   .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); border-radius: 3px; }
+  .var { color: var(--brass); font-weight: 500; font-size: .86em; margin-left: 7px; }
   .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; vertical-align: 1px; }
   .badge.loot { border-color: #4a5a33; color: #a9c487; }
   .badge.trader { border-color: var(--brass-dim); color: var(--brass); }
@@ -131,6 +132,8 @@
     .stat { grid-template-columns: 120px 1fr 70px; }
     .info { grid-template-columns: 120px 1fr; }
     .controls { position: static; }
+    .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
     .searchrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .search { grid-column: 1 / -1; }
     select { max-width: none; min-width: 0; width: 100%; padding: 10px 8px; font-size: 14px; }
@@ -198,12 +201,13 @@
   var CATS = [
     { key: "Guns", label: "Guns", stats: ["Damage (Health)", "Fire Rate (rpm)", "Muzzle Speed (m/s)", "Mag Capacity"] },
     { key: "Magazines", label: "Magazines", stats: ["Capacity", "Weight (g)"] },
-    { key: "Ammo", label: "Ammo", stats: ["Damage (Health)", "Damage (Shock)", "Speed (m/s)", "Rounds Per Stack"] },
+    { key: "Ammo", label: "Ammo", stats: ["Damage (Health)", "Damage (Shock)", "Speed (m/s)", "Rounds Per Stack", "Rounds In Box"] },
     { key: "Weapon Attachments", label: "Attachments", stats: ["Durability", "Weight (g)"] },
     { key: "Clothing And Armour", label: "Clothing & Armour", stats: ["Bullet Protection %", "Melee Protection %", "Cargo Slots", "Heat Isolation"] },
     { key: "Food And Drink", label: "Food & Drink", stats: ["Energy (whole item)", "Water (whole item)", "Cooked Energy (whole item)"] },
     { key: "Vehicles", label: "Vehicles", stats: ["Seats", "Fuel Tank (L)", "Cargo Slots"] },
     { key: "Vehicle Parts", label: "Vehicle Parts", stats: ["Durability", "Weight (g)"] },
+    { key: "Books", label: "Books", stats: ["Weight (g)"] },
     { key: "Tools Medical And Other", label: "Tools, Medical & Other", stats: ["Durability", "Melee Damage", "Cargo Slots"] }
   ];
   var ALL_STATS = ["Weight (g)", "Durability"];
@@ -213,15 +217,15 @@
   // Shown as stats with bars in the item panel, in this order
   var STAT_ORDER = [
     "Damage (Health)", "Damage (Blood)", "Damage (Shock)", "Fire Rate (rpm)", "Muzzle Speed (m/s)", "Speed (m/s)", "Dispersion",
-    "Mag Capacity", "Capacity", "Rounds Per Stack",
+    "Mag Capacity", "Capacity", "Rounds Per Stack", "Rounds In Box",
     "Bullet Protection %", "Bullet Shock Protection %", "Melee Protection %", "Infected Protection %", "Explosion Protection %", "Heat Isolation", "Absorbency",
     "Energy (whole item)", "Water (whole item)", "Cooked Energy (whole item)", "Cooked Water (whole item)", "Energy per 100", "Water per 100", "Nutrition Index", "Toxicity",
     "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
   ];
-  var HIDE_INFO = { "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1 };
+  var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1 };
 
   // ----- State -----
-  var D, items = [], fitsOn = [], catMeta = {}, stats = {};
+  var D, items = [], fitsOn = [], boxesOf = [], catMeta = {}, stats = {};
   var state = { cat: "", q: "", where: "", group: "", mod: "", sort: "name", item: "" };
   var shown = PAGE_SIZE, filtered = [];
   var $ = function (id) { return document.getElementById(id); };
@@ -254,11 +258,16 @@
       var s = {};
       if (it.s) Object.keys(it.s).forEach(function (fi) { s[D.fields[fi]] = it.s[fi]; });
       var o = { i: i, cls: it.k, name: it.n, cat: D.cats[it.c], mod: D.mods[it.m] || "", s: s, d: it.d || "", t: it.t || {}, f: it.f || [] };
+      if (it.b !== undefined) o.box = it.b;
+      if (o.cat === "Tools Medical And Other" && isBook(o)) o.cat = "Books";
       o.price = num(s["Buy Price"]);
       o.trader = !!s["Sold At"];
-      o.hay = (o.name + " " + o.cls + " " + o.mod + " " + (s["Trader Category"] || "") + " " + (s["Group"] || "")).toLowerCase();
+      o.hay = (o.name + " " + o.cls.replace(/_/g, " ") + " " + o.cls + " " + o.mod + " " + (s["Trader Category"] || "") + " " + (s["Group"] || "")).toLowerCase();
       return o;
     });
+    makeVariants();
+    boxesOf = items.map(function () { return []; });
+    items.forEach(function (it) { if (it.box !== undefined) boxesOf[it.box].push(it.i); });
     fitsOn = items.map(function () { return []; });
     items.forEach(function (it) {
       Object.keys(it.t).forEach(function (si) { it.t[si].forEach(function (j) { fitsOn[j].push([it.i, D.slots[si]]); }); });
@@ -293,6 +302,49 @@
     bind();
     render();
   }
+
+  // Books (any mod) get their own tab
+  function isBook(it) {
+    return /book/i.test(it.s["Fits Slot"] || "") || /^books?$/i.test(it.s["Trader Category"] || "") || /^(itembook|book_)/i.test(it.cls);
+  }
+
+  // Items that share a name get a short label from the part of the classname that differs:
+  // M18SmokeGrenade_Green and M18SmokeGrenade_Red -> "Green" and "Red"
+  function makeVariants() {
+    var byName = {};
+    items.forEach(function (it) { var k = it.name.toLowerCase(); (byName[k] = byName[k] || []).push(it); });
+    Object.keys(byName).forEach(function (k) {
+      var group = byName[k];
+      if (group.length < 2) return;
+      var toks = group.map(function (it) { return it.cls.split(/[_\s-]+/).filter(Boolean); });
+      var common = {};
+      toks[0].forEach(function (t) {
+        var lt = t.toLowerCase();
+        var have = toks.filter(function (list) { return list.some(function (x) { return x.toLowerCase() === lt; }); }).length;
+        if (have === toks.length || (toks.length >= 3 && have * 2 > toks.length)) common[lt] = 1;
+      });
+      toks.forEach(function (list) {
+        list.forEach(function (t) {
+          var lt = t.toLowerCase();
+          if (common[lt] || toks.length < 3) return;
+          var have = toks.filter(function (l2) { return l2.some(function (x) { return x.toLowerCase() === lt; }); }).length;
+          if (have * 2 > toks.length) common[lt] = 1;
+        });
+      });
+      var left = toks.map(function (list) { return list.filter(function (t) { return !common[t.toLowerCase()]; }).join(" "); });
+      // cut letters every label starts or ends with ("DIARYBARINGER", "DIARYHCRINCI" -> "BARINGER", "HCRINCI")
+      if (left.every(Boolean)) {
+        var pre = left[0].length;
+        left.forEach(function (x) { var n = 0; while (n < pre && n < x.length && x[n].toLowerCase() === left[0][n].toLowerCase()) n++; pre = n; });
+        if (pre >= 3 && left.every(function (x) { return x.length - pre >= 2; })) left = left.map(function (x) { return x.slice(pre); });
+      }
+      left = left.map(function (x) { return x.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^[\s_-]+|[\s_-]+$/g, "") || "Standard"; });
+      var seen = {}, ok = left.every(function (x) { var lx = x.toLowerCase(); if (!x || seen[lx]) return false; seen[lx] = 1; return true; });
+      group.forEach(function (it, n) { it.variant = ok ? left[n] : it.cls; it.hay += " " + it.variant.toLowerCase(); });
+    });
+  }
+  function varHtml(it) { return it.variant ? '<span class="var">' + esc(it.variant) + "</span>" : ""; }
+  function fullName(it) { return it.variant ? it.name + " (" + it.variant + ")" : it.name; }
 
   // ----- Bars -----
   function barPct(cat, field, v) {
@@ -382,9 +434,11 @@
       return '<div class="mini"><div class="lab">' + esc(f.replace(" (whole item)", "")) + "<b>" + esc(fmt(it.s[f])) + '</b></div><div class="bar"><i style="width:' + barPct(it.cat, f, it.s[f]).toFixed(1) + '%"></i></div></div>';
     }).join("");
     var extra = "";
-    if (it.takesCount) extra = " · takes " + it.takesCount.toLocaleString("en-US") + " parts";
-    else if (it.fitsCount) extra = " · fits " + it.fitsCount.toLocaleString("en-US") + " items";
-    return '<button class="row" data-i="' + it.i + '"><div><div class="nm">' + esc(it.name) + '</div><div class="sub">' +
+    if (it.takesCount) extra = " · takes " + it.takesCount.toLocaleString("en-US") + (it.takesCount === 1 ? " part" : " parts");
+    else if (it.fitsCount) extra = " · fits " + it.fitsCount.toLocaleString("en-US") + (it.fitsCount === 1 ? " item" : " items");
+    if (it.box !== undefined) extra = " · box of " + items[it.box].name;
+    else if (boxesOf[it.i].length) extra += " · comes in " + boxesOf[it.i].length + (boxesOf[it.i].length === 1 ? " box" : " boxes");
+    return '<button class="row" data-i="' + it.i + '"><div><div class="nm">' + esc(it.name) + varHtml(it) + '</div><div class="sub">' +
       (state.cat ? "" : esc(catLabel(it.cat)) + " · ") + esc(it.mod || "Vanilla") + (it.s.Group && state.cat ? " · " + esc(it.s.Group) : "") + esc(extra) + "</div></div>" +
       '<div class="minis">' + minis + '</div><div class="price">' + priceHtml(it) + "</div></button>";
   }
@@ -417,7 +471,7 @@
   // ----- Item panel -----
   function chip(j, label) {
     var it = items[j];
-    return '<button class="chip" data-i="' + j + '" title="' + esc(it.cls) + '">' + esc(label || it.name) + "</button>";
+    return '<button class="chip" data-i="' + j + '" title="' + esc(it.cls) + '">' + esc(label || fullName(it)) + "</button>";
   }
   function chipList(idxs, key) {
     var sorted = idxs.slice().sort(function (a, b) { return items[a].name.localeCompare(items[b].name); });
@@ -432,7 +486,7 @@
     if (!it) { state.item = ""; return; }
     state.item = cls;
     var s = it.s, h = "";
-    h += '<div class="phead"><div><div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + '</h2><div class="cls">' + esc(it.cls) +
+    h += '<div class="phead"><div><div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
       '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
     h += '<div class="facts">';
@@ -450,6 +504,15 @@
       statRows.forEach(function (f) {
         h += '<div class="stat"><div class="k">' + esc(f) + (LOWER_BETTER[f] ? '<span class="note">' + LOWER_BETTER[f] + "</span>" : "") + '</div><div class="bar"><i style="width:' + barPct(it.cat, f, s[f]).toFixed(1) + '%"></i></div><div class="v">' + esc(fmt(s[f])) + "</div></div>";
       });
+    }
+
+    if (it.box !== undefined || s["Box Of"]) {
+      var inside = it.box !== undefined ? items[it.box] : null;
+      h += "<h3>Inside the box</h3><div class=\"chips\">" + (inside ? chip(inside.i, (s["Rounds In Box"] ? s["Rounds In Box"] + " × " : "") + fullName(inside)) :
+        '<span class="chip plain">' + esc((s["Rounds In Box"] ? s["Rounds In Box"] + " × " : "") + s["Box Of"]) + "</span>") + "</div>";
+    }
+    if (boxesOf[it.i].length) {
+      h += '<h3>Comes in boxes<span class="n">' + boxesOf[it.i].length + "</span></h3>" + chipList(boxesOf[it.i], "b");
     }
 
     var infoRows = Object.keys(s).filter(function (f) { return !HIDE_INFO[f] && f !== "Weight (g)" && !(STAT_ORDER.indexOf(f) >= 0 && isNum(s[f])); });
