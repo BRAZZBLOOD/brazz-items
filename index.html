@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item Database · BRAZZ &amp; BLOOD</title>
+<meta name="description" content="Every item you can buy or find on the BRAZZ & BLOOD DayZ servers: stats, prices and every attachment that fits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0c0a;
+    --panel: #16140f;
+    --panel2: #1d1a14;
+    --line: #2c271d;
+    --text: #e9e4d8;
+    --muted: #9a917f;
+    --brass: #c9a24c;
+    --brass-dim: #8a6e30;
+    --blood: #a3201c;
+    --blood-bright: #d23a31;
+    --good: #6f9a4a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--brass); }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+
+  /* Header */
+  header.top {
+    background:
+      radial-gradient(1200px 300px at 15% -40%, rgba(163,32,28,.35), transparent 60%),
+      radial-gradient(900px 260px at 95% -60%, rgba(201,162,76,.22), transparent 60%),
+      linear-gradient(#14110d, var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { padding-top: 22px; padding-bottom: 18px; display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+  .brand { font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em; line-height: 1; }
+  .brand .server { color: var(--brass); font-size: 15px; font-weight: 600; letter-spacing: .22em; }
+  .brand .server .amp { color: var(--blood-bright); }
+  .brand h1 { margin: 6px 0 0; font-size: 40px; font-weight: 700; }
+  .brand h1 span { color: var(--blood-bright); }
+  .tagline { color: var(--muted); margin-top: 10px; font: 14px/1.45 Inter, system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+  .tagline b { color: var(--text); font-weight: 600; }
+  .back { text-decoration: none; border: 1px solid var(--brass-dim); color: var(--brass); padding: 8px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  .back:hover { background: rgba(201,162,76,.1); }
+
+  /* Controls */
+  .controls { position: sticky; top: 0; z-index: 5; background: rgba(13,12,10,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .controls .wrap { padding-top: 14px; padding-bottom: 12px; }
+  .searchrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search { flex: 1 1 320px; position: relative; }
+  .search input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 12px 40px; font-size: 16px; outline: none; }
+  .search input:focus { border-color: var(--brass-dim); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: .6; }
+  select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 10px; max-width: 220px; }
+  .cats { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .cat { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+  .cat .n { color: var(--muted); font-size: 12px; margin-left: 5px; }
+  .cat:hover { border-color: var(--brass-dim); }
+  .cat.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
+  .cat.on .n { color: #3d321a; }
+  .resultinfo { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  /* List */
+  main .wrap { padding-top: 14px; padding-bottom: 60px; }
+  .list { display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 160px; gap: 16px; align-items: center;
+         background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; text-align: left; width: 100%; }
+  .row:hover { border-color: var(--brass-dim); background: var(--panel2); }
+  .row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .sub { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .row .price { text-align: right; font-family: Oswald, sans-serif; font-size: 17px; color: var(--brass); white-space: nowrap; }
+  .row .price small { display: block; font-family: Inter, sans-serif; font-size: 11.5px; color: var(--muted); }
+  .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 14px; }
+  .mini .lab { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+  .mini .lab b { color: var(--text); font-weight: 600; }
+  .bar { height: 5px; background: #2a251c; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blood), var(--brass)); border-radius: 3px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; vertical-align: 1px; }
+  .badge.loot { border-color: #4a5a33; color: #a9c487; }
+  .badge.trader { border-color: var(--brass-dim); color: var(--brass); }
+  .more { margin: 16px auto 0; display: block; background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 9px 20px; cursor: pointer; }
+  .empty, .loading { text-align: center; color: var(--muted); padding: 60px 0; }
+
+  /* Detail panel */
+  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 20; display: none; }
+  .shade.on { display: block; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100%); background: var(--bg); border-left: 1px solid var(--line); z-index: 21;
+           transform: translateX(100%); transition: transform .22s ease; overflow-y: auto; }
+  .panel.on { transform: none; }
+  .phead { position: sticky; top: 0; background: linear-gradient(var(--bg) 80%, rgba(13,12,10,0)); padding: 18px 20px 12px; display: flex; gap: 12px; align-items: flex-start; z-index: 2; }
+  .phead h2 { margin: 0; font-family: Oswald, sans-serif; font-size: 26px; letter-spacing: .02em; line-height: 1.15; }
+  .phead .cls { color: var(--muted); font-size: 12.5px; margin-top: 4px; word-break: break-all; }
+  .copy { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 1px 7px; font-size: 11.5px; cursor: pointer; margin-left: 6px; }
+  .close { margin-left: auto; flex: none; background: var(--panel2); border: 1px solid var(--line); border-radius: 50%; width: 38px; height: 38px; cursor: pointer; font-size: 20px; line-height: 1; }
+  .pbody { padding: 0 20px 40px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 16px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  .fact .k { color: var(--muted); font-size: 11.5px; }
+  .fact .v { font-weight: 600; margin-top: 2px; word-break: break-word; }
+  .fact.price .v { color: var(--brass); font-family: Oswald, sans-serif; font-size: 19px; font-weight: 500; }
+  .desc { color: #cfc8b8; background: var(--panel); border-left: 3px solid var(--blood); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; font-size: 14px; }
+  h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: var(--brass); margin: 22px 0 10px; font-weight: 600; }
+  h3 .n { color: var(--muted); font-family: Inter, sans-serif; letter-spacing: 0; text-transform: none; font-size: 12.5px; font-weight: 400; margin-left: 6px; }
+  .stat { display: grid; grid-template-columns: 170px 1fr 90px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .stat .k { color: var(--muted); font-size: 13.5px; }
+  .stat .v { text-align: right; font-weight: 600; }
+  .stat .bar { height: 7px; margin: 0; }
+  .stat .note { display: block; font-size: 11px; color: #7c7465; }
+  .info { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .info .k { color: var(--muted); font-size: 13.5px; }
+  .slot { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .slot .sn { font-weight: 600; font-size: 13.5px; margin-bottom: 7px; }
+  .slot .sn span { color: var(--muted); font-weight: 400; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 13px; cursor: pointer; text-align: left; }
+  .chip:hover { border-color: var(--brass); color: var(--brass); }
+  .chip.plain { cursor: default; }
+  .chip.plain:hover { border-color: var(--line); color: inherit; }
+  .chip.showall { border-style: dashed; color: var(--brass); }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 0 40px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    .brand h1 { font-size: 30px; }
+    .row { grid-template-columns: 1fr auto; gap: 10px; }
+    .row .minis { grid-column: 1 / -1; grid-row: 2; }
+    .stat { grid-template-columns: 120px 1fr 70px; }
+    .info { grid-template-columns: 120px 1fr; }
+    .controls { position: static; }
+    .searchrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .search { grid-column: 1 / -1; }
+    select { max-width: none; min-width: 0; width: 100%; padding: 10px 8px; font-size: 14px; }
+    .row .price { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="server">Brazz <span class="amp">&amp;</span> Blood · DayZ</div>
+      <h1>Item <span>Database</span></h1>
+      <div class="tagline" id="tagline">Loading items…</div>
+    </div>
+    <a class="back" id="backlink" href="https://sites.google.com/view/brazzandblood" target="_top">← Back to the server site</a>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="searchrow">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search any item, classname or mod…" autocomplete="off">
+      </label>
+      <select id="where" aria-label="Where to get it">
+        <option value="">Trader &amp; loot</option>
+        <option value="trader">Sold at trader</option>
+        <option value="loot">Loot only</option>
+      </select>
+      <select id="group" aria-label="Type"><option value="">Every type</option></select>
+      <select id="mod" aria-label="Mod"><option value="">Every mod</option></select>
+      <select id="sort" aria-label="Sort"></select>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="resultinfo" id="resultinfo"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="list" id="list"><div class="loading">Loading the item list…</div></div>
+    <button class="more" id="more" hidden>Show more</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" id="footer">Made with the BRAZZ Item Database mod by MCCAM.</div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="panel" id="panel" aria-hidden="true"></aside>
+
+<script>
+(function () {
+  "use strict";
+
+  // ----- Settings you can change -----
+  var DATA_FILE = "data.json";
+  var PAGE_SIZE = 60;       // rows shown before "Show more"
+  var CHIP_LIMIT = 40;      // attachments shown per slot before "show all"
+
+  // Category order, short label and the stats shown on each row / offered for sorting
+  var CATS = [
+    { key: "Guns", label: "Guns", stats: ["Damage (Health)", "Fire Rate (rpm)", "Muzzle Speed (m/s)", "Mag Capacity"] },
+    { key: "Magazines", label: "Magazines", stats: ["Capacity", "Weight (g)"] },
+    { key: "Ammo", label: "Ammo", stats: ["Damage (Health)", "Damage (Shock)", "Speed (m/s)", "Rounds Per Stack"] },
+    { key: "Weapon Attachments", label: "Attachments", stats: ["Durability", "Weight (g)"] },
+    { key: "Clothing And Armour", label: "Clothing & Armour", stats: ["Bullet Protection %", "Melee Protection %", "Cargo Slots", "Heat Isolation"] },
+    { key: "Food And Drink", label: "Food & Drink", stats: ["Energy (whole item)", "Water (whole item)", "Cooked Energy (whole item)"] },
+    { key: "Vehicles", label: "Vehicles", stats: ["Seats", "Fuel Tank (L)", "Cargo Slots"] },
+    { key: "Vehicle Parts", label: "Vehicle Parts", stats: ["Durability", "Weight (g)"] },
+    { key: "Tools Medical And Other", label: "Tools, Medical & Other", stats: ["Durability", "Melee Damage", "Cargo Slots"] }
+  ];
+  var ALL_STATS = ["Weight (g)", "Durability"];
+
+  // Stats where a smaller number is better (bar is flipped)
+  var LOWER_BETTER = { "Dispersion": "lower = more accurate", "Toxicity": "lower = safer" };
+  // Shown as stats with bars in the item panel, in this order
+  var STAT_ORDER = [
+    "Damage (Health)", "Damage (Blood)", "Damage (Shock)", "Fire Rate (rpm)", "Muzzle Speed (m/s)", "Speed (m/s)", "Dispersion",
+    "Mag Capacity", "Capacity", "Rounds Per Stack",
+    "Bullet Protection %", "Bullet Shock Protection %", "Melee Protection %", "Infected Protection %", "Explosion Protection %", "Heat Isolation", "Absorbency",
+    "Energy (whole item)", "Water (whole item)", "Cooked Energy (whole item)", "Cooked Water (whole item)", "Energy per 100", "Water per 100", "Nutrition Index", "Toxicity",
+    "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
+  ];
+  var HIDE_INFO = { "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1 };
+
+  // ----- State -----
+  var D, items = [], fitsOn = [], catMeta = {}, stats = {};
+  var state = { cat: "", q: "", where: "", group: "", mod: "", sort: "name", item: "" };
+  var shown = PAGE_SIZE, filtered = [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v) { if (v === undefined || v === null || v === "") return NaN; var m = /^-?\d+(\.\d+)?/.exec(String(v).trim()); return m ? parseFloat(m[0]) : NaN; }
+  function isNum(v) { return /^-?\d+(\.\d+)?$/.test(String(v).trim()); }
+  function fmt(v) {
+    if (!isNum(v)) return String(v).replace(/(\d+) - (\d+)/, function (a, x, y) { return fmt(x) + " – " + fmt(y); });
+    var n = parseFloat(v);
+    if (Math.abs(n) >= 1000 && Number.isInteger(n)) return n.toLocaleString("en-US");
+    return String(v);
+  }
+  function catLabel(key) { return (catMeta[key] && catMeta[key].label) || key; }
+
+  // Inside the Google Site (an embed), the back button is not needed
+  try { if (window.self !== window.top) $("backlink").style.display = "none"; } catch (e) { $("backlink").style.display = "none"; }
+
+  // ----- Load -----
+  fetch(DATA_FILE).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(function (e) {
+    $("list").innerHTML = '<div class="empty">Could not load the item list (' + esc(e.message) + '). Make sure <b>' + DATA_FILE + '</b> is next to this page.</div>';
+  });
+
+  function init(data) {
+    D = data;
+    CATS.forEach(function (c, i) { catMeta[c.key] = { label: c.label, stats: c.stats, order: i }; });
+    D.cats.forEach(function (c) { if (!catMeta[c]) catMeta[c] = { label: c, stats: ALL_STATS, order: 99 }; });
+
+    items = D.items.map(function (it, i) {
+      var s = {};
+      if (it.s) Object.keys(it.s).forEach(function (fi) { s[D.fields[fi]] = it.s[fi]; });
+      var o = { i: i, cls: it.k, name: it.n, cat: D.cats[it.c], mod: D.mods[it.m] || "", s: s, d: it.d || "", t: it.t || {}, f: it.f || [] };
+      o.price = num(s["Buy Price"]);
+      o.trader = !!s["Sold At"];
+      o.hay = (o.name + " " + o.cls + " " + o.mod + " " + (s["Trader Category"] || "") + " " + (s["Group"] || "")).toLowerCase();
+      return o;
+    });
+    fitsOn = items.map(function () { return []; });
+    items.forEach(function (it) {
+      Object.keys(it.t).forEach(function (si) { it.t[si].forEach(function (j) { fitsOn[j].push([it.i, D.slots[si]]); }); });
+      it.f.forEach(function (j) { fitsOn[j].push([it.i, ""]); });
+    });
+    items.forEach(function (it) { it.fitsCount = fitsOn[it.i].length; it.takesCount = Object.keys(it.t).reduce(function (a, k) { return a + it.t[k].length; }, 0); });
+
+    // Bar scale per category and stat: 95th percentile, so one odd item doesn't flatten the rest
+    var pools = {};
+    items.forEach(function (it) {
+      Object.keys(it.s).forEach(function (f) {
+        if (!isNum(it.s[f])) return;
+        var k = it.cat + "|" + f;
+        (pools[k] = pools[k] || []).push(parseFloat(it.s[f]));
+      });
+    });
+    Object.keys(pools).forEach(function (k) {
+      var a = pools[k].sort(function (x, y) { return x - y; });
+      stats[k] = { sorted: a, p95: a[Math.min(a.length - 1, Math.floor(a.length * 0.95))], max: a[a.length - 1] };
+    });
+
+    var date = D.meta.date ? new Date(D.meta.date + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
+    $("tagline").innerHTML = "Every item you can <b>buy at our traders</b> or <b>find as loot</b> on our servers · <b>" + items.length.toLocaleString("en-US") + "</b> items" + (date ? " · updated " + esc(date) : "");
+    $("footer").innerHTML = "Data from the BRAZZ Item Database mod by MCCAM" + (date ? " · " + esc(date) : "") + ". Prices are trader buy prices.";
+
+    var mods = {};
+    items.forEach(function (it) { mods[it.mod] = (mods[it.mod] || 0) + 1; });
+    $("mod").innerHTML = '<option value="">Every mod</option>' + Object.keys(mods).filter(Boolean).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; })
+      .map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + " (" + mods[m] + ")</option>"; }).join("");
+
+    readHash();
+    bind();
+    render();
+  }
+
+  // ----- Bars -----
+  function barPct(cat, field, v) {
+    var n = parseFloat(v);
+    if (isNaN(n)) return 0;
+    if (/%$/.test(field)) return Math.max(0, Math.min(100, n));
+    var st = stats[cat + "|" + field];
+    if (!st) return 0;
+    if (LOWER_BETTER[field]) {
+      // share of items in this category that are worse (higher) than this one
+      var a = st.sorted, lo = 0, hi = a.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (a[mid] <= n) lo = mid + 1; else hi = mid; }
+      return Math.round(100 * (a.length - lo) / a.length) || 3;
+    }
+    var top = st.p95 > 0 ? st.p95 : st.max;
+    if (!(top > 0)) return 0;
+    return Math.max(n > 0 ? 3 : 0, Math.min(100, 100 * n / top));
+  }
+
+  // ----- Filtering -----
+  function sortOptions() {
+    var opts = [["name", "Name A–Z"], ["price-asc", "Cheapest first"], ["price-desc", "Most expensive first"]];
+    var st = state.cat ? catMeta[state.cat].stats : ALL_STATS;
+    st.forEach(function (f) { opts.push(["s:" + f, (LOWER_BETTER[f] ? "Best " : "Highest ") + f.replace(/ \(.*\)$/, "").replace(" (whole item)", "")]); });
+    if (state.cat === "Guns" || state.cat === "Vehicles" || state.cat === "Clothing And Armour") opts.push(["takes", "Most attachments"]);
+    if (state.cat === "Weapon Attachments" || state.cat === "Vehicle Parts" || state.cat === "Magazines") opts.push(["fits", "Fits the most"]);
+    if (!opts.some(function (o) { return o[0] === state.sort; })) state.sort = "name";
+    $("sort").innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === state.sort ? " selected" : "") + ">Sort: " + esc(o[1]) + "</option>"; }).join("");
+  }
+
+  function groupOptions() {
+    var g = {};
+    items.forEach(function (it) { if ((!state.cat || it.cat === state.cat) && it.s.Group) g[it.s.Group] = (g[it.s.Group] || 0) + 1; });
+    var keys = Object.keys(g).sort();
+    if (state.group && !g[state.group]) state.group = "";
+    $("group").innerHTML = '<option value="">Every type</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.group ? " selected" : "") + ">" + esc(k) + " (" + g[k] + ")</option>"; }).join("");
+    $("group").hidden = keys.length < 2;
+  }
+
+  function applyFilter() {
+    var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    filtered = items.filter(function (it) {
+      if (state.cat && it.cat !== state.cat) return false;
+      if (state.where === "trader" && !it.trader) return false;
+      if (state.where === "loot" && it.trader) return false;
+      if (state.mod && it.mod !== state.mod) return false;
+      if (state.group && it.s.Group !== state.group) return false;
+      for (var w = 0; w < words.length; w++) if (it.hay.indexOf(words[w]) < 0) return false;
+      return true;
+    });
+    var s = state.sort, cmpName = function (a, b) { return a.name.localeCompare(b.name); };
+    var by = function (fn, desc) {
+      return function (a, b) {
+        var x = fn(a), y = fn(b), xn = isNaN(x), yn = isNaN(y);
+        if (xn && yn) return cmpName(a, b);
+        if (xn) return 1;
+        if (yn) return -1;
+        return (desc ? y - x : x - y) || cmpName(a, b);
+      };
+    };
+    if (s === "price-asc") filtered.sort(by(function (it) { return it.price; }, false));
+    else if (s === "price-desc") filtered.sort(by(function (it) { return it.price; }, true));
+    else if (s === "takes") filtered.sort(by(function (it) { return it.takesCount; }, true));
+    else if (s === "fits") filtered.sort(by(function (it) { return it.fitsCount; }, true));
+    else if (s.indexOf("s:") === 0) { var f = s.slice(2); filtered.sort(by(function (it) { return num(it.s[f]); }, !LOWER_BETTER[f])); }
+    else filtered.sort(cmpName);
+  }
+
+  // ----- Rendering -----
+  function renderCats() {
+    var counts = {};
+    items.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    var keys = Object.keys(counts).sort(function (a, b) { return catMeta[a].order - catMeta[b].order; });
+    $("cats").innerHTML = '<button class="cat' + (state.cat ? "" : " on") + '" data-cat="">All<span class="n">' + items.length.toLocaleString("en-US") + "</span></button>" +
+      keys.map(function (k) { return '<button class="cat' + (state.cat === k ? " on" : "") + '" data-cat="' + esc(k) + '">' + esc(catLabel(k)) + '<span class="n">' + counts[k].toLocaleString("en-US") + "</span></button>"; }).join("");
+  }
+
+  function priceHtml(it) {
+    if (it.trader && it.s["Buy Price"]) return fmt(it.s["Buy Price"]) + "<small>trader price</small>";
+    if (it.trader) return "<small>sold at trader</small>";
+    return '<small style="color:#a9c487">loot only</small>';
+  }
+
+  function rowHtml(it) {
+    var fields = (catMeta[it.cat] || {}).stats || ALL_STATS;
+    var minis = fields.filter(function (f) { return it.s[f] !== undefined && isNum(it.s[f]); }).slice(0, 4).map(function (f) {
+      return '<div class="mini"><div class="lab">' + esc(f.replace(" (whole item)", "")) + "<b>" + esc(fmt(it.s[f])) + '</b></div><div class="bar"><i style="width:' + barPct(it.cat, f, it.s[f]).toFixed(1) + '%"></i></div></div>';
+    }).join("");
+    var extra = "";
+    if (it.takesCount) extra = " · takes " + it.takesCount.toLocaleString("en-US") + " parts";
+    else if (it.fitsCount) extra = " · fits " + it.fitsCount.toLocaleString("en-US") + " items";
+    return '<button class="row" data-i="' + it.i + '"><div><div class="nm">' + esc(it.name) + '</div><div class="sub">' +
+      (state.cat ? "" : esc(catLabel(it.cat)) + " · ") + esc(it.mod || "Vanilla") + (it.s.Group && state.cat ? " · " + esc(it.s.Group) : "") + esc(extra) + "</div></div>" +
+      '<div class="minis">' + minis + '</div><div class="price">' + priceHtml(it) + "</div></button>";
+  }
+
+  function render() {
+    renderCats();
+    groupOptions();
+    sortOptions();
+    $("q").value = state.q; $("where").value = state.where; $("mod").value = state.mod;
+    applyFilter();
+    shown = PAGE_SIZE;
+    drawList();
+    writeHash();
+    if (state.item) openItem(state.item, true); else closeItem(true);
+  }
+
+  function drawList() {
+    var n = filtered.length;
+    $("resultinfo").textContent = n ? n.toLocaleString("en-US") + (n === 1 ? " item" : " items") + (state.q ? ' matching "' + state.q + '"' : "") : "";
+    if (!n) {
+      $("list").innerHTML = '<div class="empty">No items match. Try fewer words or another category.</div>';
+      $("more").hidden = true;
+      return;
+    }
+    $("list").innerHTML = filtered.slice(0, shown).map(rowHtml).join("");
+    $("more").hidden = shown >= n;
+    $("more").textContent = "Show more (" + (n - shown).toLocaleString("en-US") + " left)";
+  }
+
+  // ----- Item panel -----
+  function chip(j, label) {
+    var it = items[j];
+    return '<button class="chip" data-i="' + j + '" title="' + esc(it.cls) + '">' + esc(label || it.name) + "</button>";
+  }
+  function chipList(idxs, key) {
+    var sorted = idxs.slice().sort(function (a, b) { return items[a].name.localeCompare(items[b].name); });
+    var html = sorted.slice(0, CHIP_LIMIT).map(function (j) { return chip(j); }).join("");
+    if (sorted.length > CHIP_LIMIT) html += '<button class="chip showall" data-showall="' + esc(key) + '">Show all ' + sorted.length + "</button>";
+    return '<div class="chips" data-list="' + esc(key) + '" data-all="' + sorted.join(",") + '">' + html + "</div>";
+  }
+
+  function openItem(cls, fromRender) {
+    var it = null;
+    for (var x = 0; x < items.length; x++) if (items[x].cls === cls) { it = items[x]; break; }
+    if (!it) { state.item = ""; return; }
+    state.item = cls;
+    var s = it.s, h = "";
+    h += '<div class="phead"><div><div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + '</h2><div class="cls">' + esc(it.cls) +
+      '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
+
+    h += '<div class="facts">';
+    h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
+    if (s["Trader Category"]) h += '<div class="fact"><div class="k">Trader section</div><div class="v">' + esc(s["Trader Category"]) + "</div></div>";
+    if (s.Group) h += '<div class="fact"><div class="k">Type</div><div class="v">' + esc(s.Group) + "</div></div>";
+    if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
+    if (s["Weight (g)"]) h += '<div class="fact"><div class="k">Weight</div><div class="v">' + esc(fmt(s["Weight (g)"])) + " g</div></div>";
+    h += "</div>";
+    if (it.d) h += '<p class="desc">' + esc(it.d) + "</p>";
+
+    var statRows = STAT_ORDER.filter(function (f) { return s[f] !== undefined && isNum(s[f]) && f !== "Weight (g)"; });
+    if (statRows.length) {
+      h += "<h3>Stats<span class=\"n\">bars compare against other " + esc(catLabel(it.cat).toLowerCase()) + "</span></h3>";
+      statRows.forEach(function (f) {
+        h += '<div class="stat"><div class="k">' + esc(f) + (LOWER_BETTER[f] ? '<span class="note">' + LOWER_BETTER[f] + "</span>" : "") + '</div><div class="bar"><i style="width:' + barPct(it.cat, f, s[f]).toFixed(1) + '%"></i></div><div class="v">' + esc(fmt(s[f])) + "</div></div>";
+      });
+    }
+
+    var infoRows = Object.keys(s).filter(function (f) { return !HIDE_INFO[f] && f !== "Weight (g)" && !(STAT_ORDER.indexOf(f) >= 0 && isNum(s[f])); });
+    if (s["Built On"] || infoRows.length) {
+      h += "<h3>Details</h3>";
+      infoRows.forEach(function (f) { h += '<div class="info"><div class="k">' + esc(f) + "</div><div>" + esc(fmt(s[f])) + "</div></div>"; });
+      if (s["Built On"]) {
+        var base = items.find(function (o) { return o.cls === s["Built On"]; });
+        h += '<div class="info"><div class="k">Variant of</div><div>' + (base ? chip(base.i) : esc(s["Built On"])) + "</div></div>";
+      }
+    }
+
+    var slotKeys = Object.keys(it.t);
+    if (slotKeys.length) {
+      var word = it.cat === "Vehicles" ? "Parts that fit" : "Attachments that fit";
+      h += "<h3>" + word + '<span class="n">' + it.takesCount.toLocaleString("en-US") + " items in " + slotKeys.length + " slot" + (slotKeys.length === 1 ? "" : "s") + "</span></h3>";
+      slotKeys.sort(function (a, b) { return D.slots[a].localeCompare(D.slots[b]); }).forEach(function (si) {
+        h += '<div class="slot"><div class="sn">' + esc(D.slots[si]) + " <span>(" + it.t[si].length + ")</span></div>" + chipList(it.t[si], "t" + si) + "</div>";
+      });
+    }
+
+    var fo = fitsOn[it.i];
+    if (fo.length) {
+      var byCat = {};
+      fo.forEach(function (p) { var c = items[p[0]].cat; (byCat[c] = byCat[c] || []).push(p[0]); });
+      var slotsUsed = {};
+      fo.forEach(function (p) { if (p[1]) slotsUsed[p[1]] = 1; });
+      h += '<h3>Fits on<span class="n">' + fo.length.toLocaleString("en-US") + " item" + (fo.length === 1 ? "" : "s") + (Object.keys(slotsUsed).length ? " · slot: " + esc(Object.keys(slotsUsed).join(", ")) : "") + "</span></h3>";
+      Object.keys(byCat).sort(function (a, b) { return catMeta[a].order - catMeta[b].order; }).forEach(function (c) {
+        var uniq = byCat[c].filter(function (v, k, a) { return a.indexOf(v) === k; });
+        h += '<div class="slot"><div class="sn">' + esc(catLabel(c)) + " <span>(" + uniq.length + ")</span></div>" + chipList(uniq, "f" + c) + "</div>";
+      });
+    }
+
+    ["Takes Rounds", "Loads Into Magazines"].forEach(function (f) {
+      if (!s[f]) return;
+      var parts = s[f].split(/,\s*/).filter(Boolean);
+      h += "<h3>" + (f === "Takes Rounds" ? "Takes ammo" : "Loads into magazines") + '<span class="n">' + parts.length + "</span></h3><div class=\"chips\">" +
+        parts.map(function (p) { return '<button class="chip" data-search="' + esc(p) + '">' + esc(p) + "</button>"; }).join("") + "</div>";
+    });
+
+    h += "</div>";
+    var panel = $("panel");
+    panel.innerHTML = h;
+    panel.scrollTop = 0;
+    panel.classList.add("on"); panel.setAttribute("aria-hidden", "false");
+    $("shade").classList.add("on");
+    $("closeBtn").onclick = function () { closeItem(); };
+    if (!fromRender) writeHash();
+  }
+
+  function closeItem(fromRender) {
+    $("panel").classList.remove("on"); $("panel").setAttribute("aria-hidden", "true");
+    $("shade").classList.remove("on");
+    if (state.item) { state.item = ""; if (!fromRender) writeHash(); }
+  }
+
+  // ----- Address bar (so links to a search or an item can be shared) -----
+  var writing = false;
+  function writeHash() {
+    var p = [];
+    ["cat", "q", "where", "group", "mod", "item"].forEach(function (k) { if (state[k]) p.push(k + "=" + encodeURIComponent(state[k])); });
+    if (state.sort !== "name") p.push("sort=" + encodeURIComponent(state.sort));
+    var h = p.length ? "#" + p.join("&") : "";
+    if (location.hash !== h) { writing = true; history.replaceState(null, "", h || location.pathname + location.search); writing = false; }
+  }
+  function readHash() {
+    var p = {};
+    location.hash.replace(/^#/, "").split("&").forEach(function (kv) { var a = kv.split("="); if (a[0]) p[a[0]] = decodeURIComponent(a[1] || ""); });
+    state.cat = p.cat && catMeta[p.cat] ? p.cat : "";
+    state.q = p.q || ""; state.where = p.where || ""; state.group = p.group || ""; state.mod = p.mod || ""; state.sort = p.sort || "name"; state.item = p.item || "";
+  }
+
+  // ----- Events -----
+  function bind() {
+    var t;
+    $("q").addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { state.q = $("q").value.trim(); applyFilter(); shown = PAGE_SIZE; drawList(); writeHash(); }, 140); });
+    $("where").onchange = function () { state.where = this.value; render(); };
+    $("mod").onchange = function () { state.mod = this.value; render(); };
+    $("group").onchange = function () { state.group = this.value; render(); };
+    $("sort").onchange = function () { state.sort = this.value; render(); };
+    $("cats").onclick = function (e) { var b = e.target.closest(".cat"); if (!b) return; state.cat = b.dataset.cat; state.group = ""; render(); window.scrollTo({ top: 0 }); };
+    $("list").onclick = function (e) { var r = e.target.closest(".row"); if (r) openItem(items[+r.dataset.i].cls); };
+    $("more").onclick = function () { shown += PAGE_SIZE * 2; drawList(); };
+    $("shade").onclick = function () { closeItem(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeItem(); });
+    $("panel").onclick = function (e) {
+      var c = e.target.closest("[data-copy]");
+      if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy); c.textContent = "copied"; setTimeout(function () { c.textContent = "copy"; }, 1200); return; }
+      var all = e.target.closest("[data-showall]");
+      if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); return; }
+      var srch = e.target.closest("[data-search]");
+      if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
+      var ch = e.target.closest(".chip[data-i]");
+      if (ch) openItem(items[+ch.dataset.i].cls);
+    };
+    window.addEventListener("hashchange", function () { if (writing) return; readHash(); render(); });
+  }
+})();
+</script>
+</body>
+</html>

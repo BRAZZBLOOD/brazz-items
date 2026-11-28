@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Update the item list · BRAZZ &amp; BLOOD</title>
+<style>
+  body { margin: 0; background: #0d0c0a; color: #e9e4d8; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .box { max-width: 640px; margin: 60px auto; padding: 0 20px; }
+  h1 { font-family: Oswald, Impact, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #c9a24c; }
+  ol { padding-left: 22px; } li { margin: 8px 0; }
+  code { background: #1d1a14; padding: 1px 6px; border-radius: 4px; }
+  label.drop { display: block; border: 2px dashed #8a6e30; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; margin: 20px 0; }
+  label.drop:hover { background: rgba(201,162,76,.07); }
+  #msg { min-height: 1.5em; color: #c9a24c; }
+  .err { color: #d23a31 !important; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Update the item list</h1>
+  <ol>
+    <li>Run the BRAZZ Item Database mod on your server (use <code>Trader_And_Spawning</code>).</li>
+    <li>Pick <code>Output/All_Items.json</code> from the server profile folder below.</li>
+    <li>A new <code>data.json</code> downloads. Upload it to your website folder, replacing the old one.</li>
+  </ol>
+  <label class="drop">Click here and pick <b>All_Items.json</b>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </label>
+  <div id="msg"></div>
+</div>
+<script src="convert.js"></script>
+<script>
+document.getElementById("file").onchange = function () {
+  var f = this.files[0], msg = document.getElementById("msg");
+  if (!f) return;
+  msg.className = ""; msg.textContent = "Reading " + f.name + "…";
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      var data = BZConvert(JSON.parse(r.result));
+      if (!data.items.length) throw new Error("no items found - is this All_Items.json?");
+      var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "data.json"; a.click();
+      msg.textContent = "Done: " + data.items.length.toLocaleString("en-US") + " items, " + Math.round(blob.size / 1024).toLocaleString("en-US") + " KB. data.json has downloaded.";
+    } catch (e) { msg.className = "err"; msg.textContent = "That didn't work: " + e.message; }
+  };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>
