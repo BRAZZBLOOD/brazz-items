@@ -88,13 +88,3 @@ IF SOMETHING GOES WRONG
 - Want to undo an update (items or page):
     on GitHub, open the file, click "History", open the older version and
     download it with the "Download raw file" button, then upload that.
-
-
-HIDING ITEMS FROM THE LIST (for example ATVs)
----------------------------------------------
-The page hides any item with "atv" in its name or classname. To change that:
-1. Open index.html on GitHub and click the pencil (Edit).
-2. Press Ctrl+F and search for: HIDE_ITEMS
-3. The line looks like:  var HIDE_ITEMS = /atv/i;
-   To hide more, add words with a | between them, for example:  /atv|bicycle/i
-4. Click Commit changes.

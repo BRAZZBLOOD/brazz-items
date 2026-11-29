@@ -251,8 +251,6 @@
     { key: "Tools Medical And Other", label: "Tools, Medical & Other", stats: ["Durability", "Melee Damage", "Cargo Slots"] }
   ];
   var ALL_STATS = ["Weight (g)", "Durability"];
-  // Items hidden from the list (matched on name or classname). ATVs are not used on the servers.
-  var HIDE_ITEMS = /atv/i;
 
   // Stats where a smaller number is better (bar is flipped)
   var LOWER_BETTER = { "Dispersion": "lower = more accurate", "Toxicity": "lower = safer" };
@@ -297,16 +295,6 @@
     CATS.forEach(function (c, i) { catMeta[c.key] = { label: c.label, stats: c.stats, order: i }; });
     D.cats.forEach(function (c) { if (!catMeta[c]) catMeta[c] = { label: c, stats: ALL_STATS, order: 99 }; });
 
-    // Drop hidden items and re-number the links between items (attachments, boxes) to match
-    var keep = [], remap = {};
-    D.items.forEach(function (it, i) { if (!HIDE_ITEMS.test((it.k || "") + " " + (it.n || ""))) { remap[i] = keep.length; keep.push(it); } });
-    var rl = function (list) { return (list || []).filter(function (j) { return remap[j] !== undefined; }).map(function (j) { return remap[j]; }); };
-    keep.forEach(function (it) {
-      if (it.t) { var t2 = {}; Object.keys(it.t).forEach(function (si) { var l = rl(it.t[si]); if (l.length) t2[si] = l; }); it.t = t2; }
-      if (it.f) it.f = rl(it.f);
-      if (it.b !== undefined) { if (remap[it.b] !== undefined) it.b = remap[it.b]; else delete it.b; }
-    });
-    D.items = keep;
     items = D.items.map(function (it, i) {
       var s = {};
       if (it.s) Object.keys(it.s).forEach(function (fi) { s[D.fields[fi]] = it.s[fi]; });
