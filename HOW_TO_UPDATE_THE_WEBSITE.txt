@@ -88,9 +88,3 @@ IF SOMETHING GOES WRONG
 - Want to undo an update (items or page):
     on GitHub, open the file, click "History", open the older version and
     download it with the "Download raw file" button, then upload that.
-
-
-COMPARE TWO ITEMS (added November 2026)
----------------------------------------
-The page now has a "Compare 2 items" button, and a "+ Compare" button on every item.
-It works on its own from data.json; there's nothing to set up or update.
