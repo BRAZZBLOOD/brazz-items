@@ -142,51 +142,6 @@
   .chip.plain { cursor: default; }
   .chip.plain:hover { border-color: var(--line); color: inherit; }
   .chip.showall { border-style: dashed; color: var(--brass); }
-  /* ---------- Compare ---------- */
-  .cmpbtn { background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; margin-top: 8px; }
-  .cmpbtn:hover, .cmpbtn.on { background: var(--brass); color: #17130a; }
-  .opencmp { background: var(--panel); border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 10px; padding: 10px 14px; font-size: 14px; cursor: pointer; white-space: nowrap; font-weight: 600; }
-  .opencmp:hover { background: var(--brass); color: #17130a; }
-  .tray { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 19; background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 14px; padding: 8px 10px 8px 14px; display: none; align-items: center; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.6); max-width: calc(100% - 20px); }
-  .tray.on { display: flex; }
-  .tray .tl { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-  .tray .ti { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tray .ti.empty { color: var(--muted); border-style: dashed; }
-  .tray .tx { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; padding: 0 2px; }
-  .tray .go { background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .cmp-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; }
-  .pick { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
-  .pick.a { border-top: 3px solid var(--brass); } .pick.b { border-top: 3px solid var(--blood-bright, #d23a31); }
-  .pick input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 8px 10px; font: inherit; font-size: 14px; }
-  .pick input:focus { outline: none; border-color: var(--brass-dim); }
-  .pick .pn { font-family: Oswald, sans-serif; font-size: 19px; line-height: 1.2; margin-top: 8px; word-break: break-word; }
-  .pick .pc { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .pick .pp { color: var(--brass); font-family: Oswald, sans-serif; font-size: 16px; margin-top: 4px; }
-  .sugg { position: absolute; left: 8px; right: 8px; top: 52px; background: var(--panel2); border: 1px solid var(--brass-dim); border-radius: 8px; z-index: 5; max-height: 280px; overflow-y: auto; display: none; }
-  .sugg.on { display: block; }
-  .sugg button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); padding: 8px 10px; font-size: 13.5px; cursor: pointer; }
-  .sugg button:hover, .sugg button.hl { background: var(--panel); color: var(--brass); }
-  .sugg button small { color: var(--muted); display: block; font-size: 11.5px; }
-  .ctab { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .ctab th { text-align: left; color: var(--muted); font-weight: 400; font-size: 13px; padding: 8px 6px; width: 34%; vertical-align: middle; }
-  .ctab td { padding: 8px 6px; width: 33%; vertical-align: middle; }
-  .ctab tr { border-bottom: 1px dashed var(--line); }
-  .ctab .cv { font-weight: 600; }
-  .ctab .cv.win { color: #8fd16a; }
-  .ctab .cv.win::after { content: " \2713"; font-size: 12px; }
-  .ctab .cv.none { color: #5f584b; font-weight: 400; }
-  .ctab .bar { height: 6px; margin: 5px 0 0; }
-  .ctab td.b .bar i { background: linear-gradient(90deg, var(--blood), #d23a31); }
-  .ctab th small { display: block; font-size: 11px; color: #7c7465; }
-  .cnote { color: var(--muted); font-size: 12.5px; background: var(--panel); border-left: 3px solid var(--brass-dim); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 0 0 12px; }
-  .cmp-empty { color: var(--muted); text-align: center; padding: 30px 10px; }
-  @media (max-width: 760px) {
-    .cmp-pick { grid-template-columns: 1fr 1fr; gap: 6px; }
-    .pick { padding: 8px; } .pick .pn { font-size: 16px; }
-    .ctab th { width: 30%; font-size: 12px; } .ctab td { width: 35%; font-size: 13px; }
-    .tray .ti { max-width: 95px; } .tray .tl { display: none; }
-    .opencmp { grid-column: 1 / -1; }
-  }
   footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 0 40px; border-top: 1px solid var(--line); }
 
   @media (max-width: 760px) {
@@ -253,7 +208,6 @@
       <select id="group" aria-label="Type"><option value="">Every type</option></select>
       <select id="mod" aria-label="Mod"><option value="">Every mod</option></select>
       <select id="sort" aria-label="Sort"></select>
-      <button class="opencmp" id="opencmp" type="button">Compare 2 items</button>
     </div>
     <div class="cats" id="cats"></div>
     <div class="resultinfo" id="resultinfo"></div>
@@ -273,7 +227,6 @@
 
 <div class="shade" id="shade"></div>
 <aside class="panel" id="panel" aria-hidden="true"></aside>
-<div class="tray" id="tray"></div>
 
 <script>
 (function () {
@@ -313,8 +266,7 @@
 
   // ----- State -----
   var D, items = [], fitsOn = [], boxesOf = [], catMeta = {}, stats = {};
-  var state = { cat: "", q: "", where: "", group: "", mod: "", sort: "name", item: "", cmp: "" };
-  var cmpSel = ["", ""];   // classnames picked for compare (A, B)
+  var state = { cat: "", q: "", where: "", group: "", mod: "", sort: "name", item: "" };
   var shown = PAGE_SIZE, filtered = [];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -541,7 +493,7 @@
     shown = PAGE_SIZE;
     drawList();
     writeHash();
-    if (state.cmp) openCompare(true); else if (state.item) openItem(state.item, true); else closeItem(true);
+    if (state.item) openItem(state.item, true); else closeItem(true);
   }
 
   function drawList() {
@@ -576,9 +528,7 @@
     state.item = cls;
     var s = it.s, h = "";
     h += '<div class="phead"><div><div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
-      '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div>' +
-      '<button class="cmpbtn' + (cmpSel.indexOf(it.cls) >= 0 ? " on" : "") + '" data-addcmp="' + esc(it.cls) + '">' + (cmpSel.indexOf(it.cls) >= 0 ? "Added to compare" : "+ Compare") + '</button>' +
-      '</div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
+      '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
     h += '<div class="facts">';
     h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
@@ -655,105 +605,17 @@
     if (!fromRender) writeHash();
   }
 
-  // ----- Compare -----
-  function byCls(c) { for (var x = 0; x < items.length; x++) if (items[x].cls === c) return items[x]; return null; }
-  function drawTray() {
-    var tr = $("tray"), a = byCls(cmpSel[0]), b = byCls(cmpSel[1]);
-    if (!a && !b || state.cmp) { tr.classList.remove("on"); return; }
-    var slot = function (it, k) { return it ? '<span class="ti">' + esc(fullName(it)) + '</span><button class="tx" data-untray="' + k + '" aria-label="Remove">×</button>' : '<span class="ti empty">pick a 2nd item</span>'; };
-    tr.innerHTML = '<span class="tl">Compare:</span>' + slot(a, 0) + slot(b, 1) + '<button class="go" data-gocmp="1">' + (a && b ? "Compare →" : "Open") + "</button>";
-    tr.classList.add("on");
-  }
-  function addToCompare(cls) {
-    var k = cmpSel.indexOf(cls);
-    if (k >= 0) { cmpSel[k] = ""; }
-    else if (!cmpSel[0]) cmpSel[0] = cls;
-    else if (!cmpSel[1]) cmpSel[1] = cls;
-    else cmpSel[1] = cls;
-    drawTray();
-    if (cmpSel[0] && cmpSel[1]) { openCompare(); return; }
-    if (state.item) openItem(state.item, true);
-  }
-  function rowsFor(a, b) {
-    var out = [];
-    var sa = a ? a.s : {}, sb = b ? b.s : {};
-    var nums = STAT_ORDER.filter(function (f) { return (sa[f] !== undefined && isNum(sa[f])) || (sb[f] !== undefined && isNum(sb[f])); });
-    nums.forEach(function (f) { out.push({ k: f, note: LOWER_BETTER[f] || (f === "Weight (g)" ? "lower = lighter" : ""), a: sa[f], b: sb[f], num: true, lower: !!LOWER_BETTER[f] || f === "Weight (g)", bars: f !== "Weight (g)" }); });
-    var pa = a && a.trader ? a.price : NaN, pb = b && b.trader ? b.price : NaN;
-    out.unshift({ k: "Trader price", note: "lower = cheaper", a: a ? (a.trader ? (isNaN(pa) ? "Sold at trader" : String(pa)) : "Loot only") : undefined, b: b ? (b.trader ? (isNaN(pb) ? "Sold at trader" : String(pb)) : "Loot only") : undefined, num: !isNaN(pa) && !isNaN(pb), lower: true });
-    [["Size", "Size in inventory"], ["Group", "Type"]].forEach(function (p) { if (sa[p[0]] || sb[p[0]]) out.push({ k: p[1], a: sa[p[0]], b: sb[p[0]] }); });
-    if ((a && a.takesCount) || (b && b.takesCount)) out.push({ k: "Attachments that fit", a: a ? String(a.takesCount) : undefined, b: b ? String(b.takesCount) : undefined, num: true });
-    if ((a && a.fitsCount) || (b && b.fitsCount)) out.push({ k: "Fits on", note: "how many items it fits", a: a ? String(a.fitsCount) : undefined, b: b ? String(b.fitsCount) : undefined, num: true });
-    if (sa["Takes Rounds"] || sb["Takes Rounds"]) out.push({ k: "Takes ammo", a: sa["Takes Rounds"], b: sb["Takes Rounds"] });
-    return out;
-  }
-  function cell(it, r, v, other, side) {
-    if (v === undefined || v === "") return '<td class="' + side + '"><span class="cv none">–</span></td>';
-    var win = false;
-    if (r.num && isNum(v) && other !== undefined && isNum(other) && parseFloat(v) !== parseFloat(other)) win = r.lower ? parseFloat(v) < parseFloat(other) : parseFloat(v) > parseFloat(other);
-    var bar = r.bars && isNum(v) ? '<div class="bar"><i style="width:' + barPct(it.cat, r.k, v).toFixed(1) + '%"></i></div>' : "";
-    return '<td class="' + side + '"><span class="cv' + (win ? " win" : "") + '">' + esc(fmt(v)) + "</span>" + bar + "</td>";
-  }
-  function pickHtml(it, k) {
-    return '<div class="pick ' + (k ? "b" : "a") + '"><input type="search" data-pick="' + k + '" placeholder="' + (it ? "Change item…" : "Type an item name…") + '" autocomplete="off"><div class="sugg" data-sugg="' + k + '"></div>' +
-      (it ? '<div class="pn">' + esc(fullName(it)) + '</div><div class="pc">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + '</div><div><button class="chip" data-i="' + it.i + '" style="margin-top:6px">Open item</button></div>'
-          : '<div class="pc" style="margin-top:8px">Item ' + (k ? "B" : "A") + "</div>") + "</div>";
-  }
-  function openCompare(fromRender) {
-    var a = byCls(cmpSel[0]), b = byCls(cmpSel[1]);
-    state.item = "";
-    state.cmp = (cmpSel[0] || "") + "," + (cmpSel[1] || "");
-    var h = '<div class="phead"><div><div class="cls">Item Database</div><h2>Compare items</h2></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
-    h += '<div class="cmp-pick">' + pickHtml(a, 0) + pickHtml(b, 1) + "</div>";
-    if (a && b) {
-      if (a.cat !== b.cat) h += '<div class="cnote">These are different kinds of items (' + esc(catLabel(a.cat)) + " and " + esc(catLabel(b.cat)) + "), so some stats won't line up.</div>";
-      h += '<table class="ctab"><tbody>';
-      rowsFor(a, b).forEach(function (r) {
-        h += "<tr><th>" + esc(r.k) + (r.note ? "<small>" + esc(r.note) + "</small>" : "") + "</th>" + cell(a, r, r.a, r.b, "a") + cell(b, r, r.b, r.a, "b") + "</tr>";
-      });
-      h += "</tbody></table>";
-      h += '<p class="cnote" style="margin-top:14px">A green tick marks the better number. Bars compare each item against others of its own kind. Prices and stats come straight from the server files.</p>';
-    } else {
-      h += '<div class="cmp-empty">Pick two items above to see their stats side by side.<br>Tip: open any item and press <b>+ Compare</b>.</div>';
-    }
-    h += "</div>";
-    var panel = $("panel");
-    panel.innerHTML = h;
-    panel.scrollTop = 0;
-    panel.classList.add("on"); panel.setAttribute("aria-hidden", "false");
-    $("shade").classList.add("on");
-    $("closeBtn").onclick = function () { closeItem(); };
-    drawTray();
-    if (!fromRender) writeHash();
-    if (!(a && b)) { var inp = panel.querySelector('[data-pick="' + (a ? 1 : 0) + '"]'); if (inp && window.innerWidth > 760) inp.focus(); }
-  }
-  function suggest(input) {
-    var k = +input.dataset.pick, box = $("panel").querySelector('[data-sugg="' + k + '"]');
-    var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) { box.classList.remove("on"); return; }
-    var other = byCls(cmpSel[1 - k]);
-    var res = items.filter(function (it) { for (var w = 0; w < words.length; w++) if (it.hay.indexOf(words[w]) < 0) return false; return true; });
-    res.sort(function (x, y) {
-      var sx = (other && x.cat === other.cat ? 0 : 1) + (x.name.toLowerCase().indexOf(words[0]) === 0 ? 0 : 1);
-      var sy = (other && y.cat === other.cat ? 0 : 1) + (y.name.toLowerCase().indexOf(words[0]) === 0 ? 0 : 1);
-      return sx - sy || x.name.localeCompare(y.name);
-    });
-    box.innerHTML = res.slice(0, 12).map(function (it, n) { return '<button data-setcmp="' + k + '" data-cls="' + esc(it.cls) + '"' + (n ? "" : ' class="hl"') + ">" + esc(fullName(it)) + "<small>" + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</small></button>"; }).join("") || '<button disabled>No items match</button>';
-    box.classList.add("on");
-  }
-
   function closeItem(fromRender) {
     $("panel").classList.remove("on"); $("panel").setAttribute("aria-hidden", "true");
     $("shade").classList.remove("on");
-    if (state.item || state.cmp) { state.item = ""; state.cmp = ""; if (!fromRender) writeHash(); }
-    drawTray();
+    if (state.item) { state.item = ""; if (!fromRender) writeHash(); }
   }
 
   // ----- Address bar (so links to a search or an item can be shared) -----
   var writing = false;
   function writeHash() {
     var p = [];
-    ["cat", "q", "where", "group", "mod", "item", "cmp"].forEach(function (k) { if (state[k]) p.push(k + "=" + encodeURIComponent(state[k])); });
+    ["cat", "q", "where", "group", "mod", "item"].forEach(function (k) { if (state[k]) p.push(k + "=" + encodeURIComponent(state[k])); });
     if (state.sort !== "name") p.push("sort=" + encodeURIComponent(state.sort));
     var h = p.length ? "#" + p.join("&") : "";
     if (location.hash !== h) { writing = true; history.replaceState(null, "", h || location.pathname + location.search); writing = false; }
@@ -763,7 +625,6 @@
     location.hash.replace(/^#/, "").split("&").forEach(function (kv) { var a = kv.split("="); if (a[0]) p[a[0]] = decodeURIComponent(a[1] || ""); });
     state.cat = p.cat && catMeta[p.cat] ? p.cat : "";
     state.q = p.q || ""; state.where = p.where || ""; state.group = p.group || ""; state.mod = p.mod || ""; state.sort = p.sort || "name"; state.item = p.item || "";
-    state.cmp = p.cmp || ""; if (state.cmp) { var cs = state.cmp.split(","); cmpSel = [cs[0] || "", cs[1] || ""]; }
   }
 
   // ----- Events -----
@@ -786,26 +647,8 @@
       if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); return; }
       var srch = e.target.closest("[data-search]");
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
-      var ad = e.target.closest("[data-addcmp]");
-      if (ad) { addToCompare(ad.dataset.addcmp); return; }
-      var sc = e.target.closest("[data-setcmp]");
-      if (sc) { cmpSel[+sc.dataset.setcmp] = sc.dataset.cls; openCompare(); return; }
       var ch = e.target.closest(".chip[data-i]");
       if (ch) openItem(items[+ch.dataset.i].cls);
-    };
-    $("panel").addEventListener("input", function (e) { if (e.target.dataset && e.target.dataset.pick !== undefined) suggest(e.target); });
-    $("panel").addEventListener("keydown", function (e) {
-      if (!e.target.dataset || e.target.dataset.pick === undefined) return;
-      var box = $("panel").querySelector('[data-sugg="' + e.target.dataset.pick + '"]'), bs = box ? Array.prototype.slice.call(box.querySelectorAll("button[data-setcmp]")) : [];
-      var cur = bs.findIndex(function (b) { return b.classList.contains("hl"); });
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!bs.length) return; if (cur >= 0) bs[cur].classList.remove("hl"); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length; bs[cur].classList.add("hl"); bs[cur].scrollIntoView({ block: "nearest" }); }
-      else if (e.key === "Enter" && bs[cur]) { e.preventDefault(); bs[cur].click(); }
-    });
-    $("opencmp").onclick = function () { openCompare(); };
-    $("tray").onclick = function (e) {
-      var x = e.target.closest("[data-untray]");
-      if (x) { cmpSel[+x.dataset.untray] = ""; if (!cmpSel[0] && cmpSel[1]) cmpSel = [cmpSel[1], ""]; drawTray(); if (state.item) openItem(state.item, true); return; }
-      if (e.target.closest("[data-gocmp]")) openCompare();
     };
     window.addEventListener("hashchange", function () { if (writing) return; readHash(); render(); });
   }
