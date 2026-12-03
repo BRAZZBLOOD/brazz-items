@@ -129,6 +129,28 @@
   .stat { display: grid; grid-template-columns: 170px 1fr 90px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .stat .k { color: var(--muted); font-size: 13.5px; }
   .stat .v { text-align: right; font-weight: 600; }
+  .lobtn { margin: 12px 0 2px; }
+  .btn-lo { background: rgba(201,162,76,.12); border: 1px solid var(--brass); color: var(--brass); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn-lo:hover { background: var(--brass); color: #17130a; }
+  .where { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wb { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel2, #1d1a14); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .wb:hover { border-color: var(--brass); } .wb span { color: var(--muted); font-size: 12.5px; }
+  .lofab { position: fixed; right: 18px; bottom: 18px; z-index: 60; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 12px 18px; font: inherit; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; }
+  .lofab b { background: #17130a; color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .lodrawer { position: fixed; right: 18px; bottom: 74px; z-index: 61; width: min(420px, calc(100vw - 36px)); max-height: 70vh; overflow: auto; background: var(--panel, #16140f); border: 1px solid var(--brass); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.6); display: none; }
+  .lodrawer.open { display: block; }
+  .lohead { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); }
+  .lohead button, .loi button { background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .lobody { padding: 12px 16px; }
+  .lototal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .lototal div { background: var(--panel2, #1d1a14); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .lototal span { display: block; font-size: 12px; color: var(--muted); } .lototal b { font-family: Oswald, sans-serif; font-size: 20px; color: var(--brass); font-weight: 500; }
+  .lowarn { background: rgba(163,32,28,.15); border: 1px solid var(--blood, #a3201c); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+  .lonote { color: var(--muted); font-size: 13.5px; }
+  .loi { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+  .loi a { color: var(--text); text-decoration: none; } .loi a:hover { color: var(--brass); } .loi span { color: var(--brass); }
+  .loact { display: flex; gap: 8px; margin-top: 10px; } .loact button { flex: 1; background: var(--panel2, #1d1a14); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px; font: inherit; cursor: pointer; }
+  .loact button:hover { border-color: var(--brass); }
   .stat .bar { height: 7px; margin: 0; }
   /* item panel: stat bars slide up to their value when the item opens */
   .stat .bar i { transform-origin: left center; animation: barGrow .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -356,6 +378,7 @@
     $("mod").innerHTML = '<option value="">Every mod</option>' + Object.keys(mods).filter(Boolean).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; })
       .map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + " (" + mods[m] + ")</option>"; }).join("");
 
+    loInit();
     readHash();
     bind();
     render();
@@ -560,6 +583,11 @@
     if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
     if (s["Weight (g)"]) h += '<div class="fact"><div class="k">Weight</div><div class="v">' + esc(fmt(s["Weight (g)"])) + " g</div></div>";
     h += "</div>";
+    h += '<div class="lobtn"><button class="btn-lo" data-lo="' + esc(it.cls) + '">' + (LO.indexOf(it.cls) >= 0 ? "✓ In your loadout (remove)" : "+ Add to loadout") + "</button></div>";
+    var wb = whereBuy(it);
+    if (wb.length) h += "<h3>Where to buy it<span class=\"n\">tap a trader to see it on the map and its full menu</span></h3><div class=\"where\">" + wb.map(function (w) {
+      return '<a class="wb" href="../?tp=' + encodeURIComponent(w.place) + '#trader-guide" target="_blank" rel="noopener"><b>' + esc(w.place) + "</b><span>" + esc(w.menu) + " · " + esc(w.how) + "</span></a>";
+    }).join("") + "</div>";
     if (it.d) h += '<p class="desc">' + esc(it.d) + "</p>";
 
     var statRows = STAT_ORDER.filter(function (f) { return s[f] !== undefined && isNum(s[f]) && f !== "Weight (g)"; });
@@ -634,6 +662,84 @@
     if (state.item) { state.item = ""; if (!fromRender) writeHash(); }
   }
 
+  // ----- Where to buy it (from the website's trader guide, market.json) -----
+  var WHERE = null;
+  fetch("../market.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mk) {
+    if (!mk || !mk.places) return;
+    WHERE = {};
+    var HOW = { 0: "buy only", 1: "buy & sell", 2: "sell only" };
+    mk.places.forEach(function (pl) {
+      (pl.menus || []).forEach(function (mi) {
+        var menu = mk.menus[mi]; if (!menu) return;
+        (menu.cats || []).forEach(function (c) {
+          (c.items || []).forEach(function (x) {
+            if (x[1] === 3) return; // hidden
+            var k = String(x[0]).toLowerCase(), list = WHERE[k] = WHERE[k] || [];
+            if (!list.some(function (w) { return w.place === pl.n; })) list.push({ place: pl.n, menu: menu.n, how: HOW[x[1]] || "buy & sell" });
+          });
+        });
+      });
+    });
+    if (state.item) openItem(state.item, true);
+  }).catch(function () {});
+  function whereBuy(it) {
+    if (!WHERE) return [];
+    var w = WHERE[it.cls.toLowerCase()];
+    if (!w && it.variantOf !== undefined && items[it.variantOf]) w = WHERE[items[it.variantOf].cls.toLowerCase()];
+    return w || [];
+  }
+
+  // ----- Loadout builder: add items, see the total price, weight, storage and protection -----
+  var LO = [];
+  try { LO = JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) {}
+  function loSave() { try { localStorage.setItem("brazzLoadout", JSON.stringify(LO)); } catch (e) {} loDraw(); }
+  function loItem(c) { for (var x = 0; x < items.length; x++) if (items[x].cls === c) return items[x]; return null; }
+  function loDraw() {
+    var box = document.getElementById("loadout"); if (!box) return;
+    var list = LO.map(loItem).filter(Boolean);
+    document.getElementById("loCount").textContent = list.length;
+    document.getElementById("loFab").style.display = list.length ? "" : "none";
+    var price = 0, weight = 0, slots = 0, prot = 0, noPrice = 0, warn = [], worn = {};
+    var guns = list.filter(function (x) { return x.cat === "Guns"; });
+    list.forEach(function (x) {
+      if (x.price > 0) price += x.price; else noPrice++;
+      weight += +x.s["Weight (g)"] || 0;
+      if (x.cat === "Clothing And Armour") {
+        slots += +x.s["Cargo Slots"] || 0;
+        prot = Math.max(prot, +x.s["Bullet Protection %"] || 0);
+        var ws = x.s["Worn Slot"]; if (ws) { if (worn[ws]) warn.push("Two items for the " + ws + " slot: " + worn[ws] + " and " + x.name + ". You can only wear one."); worn[ws] = x.name; }
+      }
+      if ((x.cat === "Weapon Attachments" || x.cat === "Magazines") && guns.length) {
+        var fits = fitsOn[x.i].some(function (f) { return guns.some(function (g) { return g.i === f[0]; }); });
+        if (!fits) warn.push(x.name + " doesn't fit " + (guns.length === 1 ? guns[0].name : "any gun in this loadout") + ".");
+      }
+    });
+    box.querySelector(".lobody").innerHTML = list.length ? "<div class='lototal'><div><span>Total price</span><b>" + fmt(price) + "</b></div><div><span>Weight</span><b>" + fmt(Math.round(weight / 100) / 10) + " kg</b></div><div><span>Storage</span><b>" + fmt(slots) + " slots</b></div><div><span>Best armour</span><b>" + (prot ? prot + "%" : "none") + "</b></div></div>" +
+      (noPrice ? "<p class='lonote'>" + noPrice + " item(s) aren't sold at traders, so they're not in the price.</p>" : "") +
+      (warn.length ? "<div class='lowarn'>" + warn.map(esc).join("<br>") + "</div>" : "") +
+      "<div class='loitems'>" + list.map(function (x) { return "<div class='loi'><a href='#item=" + encodeURIComponent(x.cls) + "' data-open='" + esc(x.cls) + "'>" + esc(fullName(x)) + "</a><span>" + (x.price > 0 ? fmt(x.price) : "not sold") + "</span><button data-lorm='" + esc(x.cls) + "' aria-label='Remove'>×</button></div>"; }).join("") + "</div>" +
+      "<div class='loact'><button id='loShare'>Copy share link</button><button id='loClear'>Clear</button></div>"
+      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot.</p>";
+  }
+  function loToggle(c) { var k = LO.indexOf(c); if (k >= 0) LO.splice(k, 1); else LO.push(c); loSave(); }
+  function loInit() {
+    var m = /(?:^|[#&])loadout=([^&]+)/.exec(location.hash);
+    if (m) { LO = decodeURIComponent(m[1]).split(",").filter(Boolean); loSave(); }
+    var fab = document.createElement("button"); fab.id = "loFab"; fab.className = "lofab"; fab.innerHTML = "Loadout <b id='loCount'>0</b>";
+    var box = document.createElement("aside"); box.id = "loadout"; box.className = "lodrawer"; box.innerHTML = "<div class='lohead'><b>Your loadout</b><button id='loClose' aria-label='Close'>×</button></div><div class='lobody'></div>";
+    document.body.appendChild(fab); document.body.appendChild(box);
+    fab.onclick = function () { box.classList.toggle("open"); };
+    box.addEventListener("click", function (e) {
+      if (e.target.id === "loClose") return box.classList.remove("open");
+      if (e.target.id === "loClear") { LO = []; return loSave(); }
+      if (e.target.id === "loShare") { var u = location.origin + location.pathname + "#loadout=" + encodeURIComponent(LO.join(",")); navigator.clipboard && navigator.clipboard.writeText(u); e.target.textContent = "Link copied"; return; }
+      var rm = e.target.closest("[data-lorm]"); if (rm) { loToggle(rm.dataset.lorm); if (state.item) openItem(state.item, true); return; }
+      var op = e.target.closest("[data-open]"); if (op) { e.preventDefault(); openItem(op.dataset.open); }
+    });
+    var keep = document.getElementById("loFab"); keep.style.display = "none";
+    loDraw();
+  }
+
   // ----- Address bar (so links to a search or an item can be shared) -----
   var writing = false;
   function writeHash() {
@@ -672,6 +778,8 @@
       if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); return; }
       var srch = e.target.closest("[data-search]");
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
+      var lo = e.target.closest("[data-lo]");
+      if (lo) { loToggle(lo.dataset.lo); openItem(lo.dataset.lo, true); return; }
       var ch = e.target.closest(".chip[data-i]");
       if (ch) openItem(items[+ch.dataset.i].cls);
     };
