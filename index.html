@@ -157,6 +157,7 @@
   .loi a { color: var(--text); text-decoration: none; } .loi a:hover { color: var(--brass); } .loi span { color: var(--brass); }
   .loact { display: flex; gap: 8px; margin-top: 10px; } .loact button { flex: 1; background: var(--panel2, #1d1a14); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px; font: inherit; cursor: pointer; }
   .loact button:hover { border-color: var(--brass); }
+  .lobig { flex: 1; text-align: center; background: var(--brass); color: #17130a; border-radius: 8px; padding: 9px; font-weight: 700; text-decoration: none; }
   .stat .bar { height: 7px; margin: 0; }
   /* item panel: stat bars slide up to their value when the item opens */
   .stat .bar i { transform-origin: left center; animation: barGrow .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -729,9 +730,10 @@
       (noPrice ? "<p class='lonote'>" + noPrice + " item(s) aren't sold at traders, so they're not in the price.</p>" : "") +
       (warn.length ? "<div class='lowarn'>" + warn.map(esc).join("<br>") + "</div>" : "") +
       "<div class='loitems'>" + list.map(function (x) { return "<div class='loi'><a href='#item=" + encodeURIComponent(x.cls) + "' data-open='" + esc(x.cls) + "'>" + esc(fullName(x)) + "</a><span>" + (x.price > 0 ? fmt(x.price) : "not sold") + "</span><button data-lorm='" + esc(x.cls) + "' aria-label='Remove'>×</button></div>"; }).join("") + "</div>" +
+      "<div class='loact'><a class='lobig' href='../#loadout'>Open in the Loadout Builder</a></div>" +
       "<div class='loact'><button id='loShare'>Copy share link</button><button id='loClear'>Clear</button></div>" +
       "<div class='losave'><input id='loName' type='text' maxlength='40' placeholder='Name this loadout, e.g. Sniper kit'><button id='loSave'>Save</button></div>"
-      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot. Save it with a name and load it again any time.</p>") + savedHtml();
+      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot. Save it with a name and load it again any time.</p><p class='lonote'>Want slots, live stats and only parts that fit? Try the <a href='../#loadout' style='color:var(--brass)'>Loadout Builder</a> on the home page.</p>") + savedHtml();
   }
   // saved loadouts: kept on this device, pick one to load it again
   var SAVED = [];
