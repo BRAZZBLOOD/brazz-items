@@ -290,13 +290,17 @@
   var ALL_STATS = ["Weight (g)", "Durability"];
 
   // Stats where a smaller number is better (bar is flipped)
-  var LOWER_BETTER = { "Dispersion": "lower = more accurate", "Toxicity": "lower = safer" };
+  var LOWER_BETTER = { "Dispersion": "lower = more accurate", "Toxicity": "lower = safer",
+    "Recoil Change %": "lower = less recoil", "Sway Change %": "lower = steadier aim", "Spread Change (MOA)": "lower = more accurate", "Noise Change %": "lower = quieter",
+    "Recoil Multiplier": "lower = less recoil", "Sway Multiplier": "lower = steadier aim" };
   // Shown as stats with bars in the item panel, in this order
   var STAT_ORDER = [
     "Damage (Health)", "Damage (Blood)", "Damage (Shock)", "Fire Rate (rpm)", "Muzzle Speed (m/s)", "Speed (m/s)", "Dispersion",
     "Mag Capacity", "Capacity", "Rounds Per Stack", "Rounds In Box",
     "Bullet Protection %", "Bullet Shock Protection %", "Melee Protection %", "Infected Protection %", "Explosion Protection %", "Heat Isolation", "Absorbency",
     "Energy (whole item)", "Water (whole item)", "Cooked Energy (whole item)", "Cooked Water (whole item)", "Energy per 100", "Water per 100", "Nutrition Index", "Toxicity",
+    "Recoil Change %", "Sway Change %", "Spread Change (MOA)", "Noise Change %", "Recoil Multiplier", "Sway Multiplier", "Length (m)",
+    "Blast Damage", "Blast Radius (m)", "Blast Reach (m)", "Fullness Index", "Digestibility",
     "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
   ];
   var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1 };
@@ -438,8 +442,8 @@
   function barPct(cat, field, v) {
     var n = parseFloat(v);
     if (isNaN(n)) return 0;
-    if (/%$/.test(field)) return Math.max(0, Math.min(100, n));
     var st = stats[cat + "|" + field];
+    if (!LOWER_BETTER[field] && /%$/.test(field)) return Math.max(0, Math.min(100, n));
     if (!st) return 0;
     if (LOWER_BETTER[field]) {
       // share of items in this category that are worse (higher) than this one
