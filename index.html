@@ -129,6 +129,12 @@
   .stat { display: grid; grid-template-columns: 170px 1fr 90px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .stat .k { color: var(--muted); font-size: 13.5px; }
   .stat .v { text-align: right; font-weight: 600; }
+  .pback { background: none; border: 1px solid var(--line); color: var(--brass); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; margin: 0 0 10px; }
+  .pback:hover { border-color: var(--brass); }
+  .losave { display: flex; gap: 6px; margin-top: 10px; } .losave input { flex: 1; background: var(--panel2, #1d1a14); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  .losave button { background: var(--brass); color: #17130a; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .losaved { margin-top: 14px; } .losaved .lst { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 13px; margin-bottom: 4px; }
+  .losaved small { color: var(--muted); }
   .lobtn { margin: 12px 0 2px; }
   .btn-lo { background: rgba(201,162,76,.12); border: 1px solid var(--brass); color: var(--brass); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
   .btn-lo:hover { background: var(--brass); color: #17130a; }
@@ -571,9 +577,12 @@
     var it = null;
     for (var x = 0; x < items.length; x++) if (items[x].cls === cls) { it = items[x]; break; }
     if (!it) { state.item = ""; return; }
+    if (!fromRender && !openItem.back && state.item && state.item !== cls && $("panel").classList.contains("on")) BACK.push(state.item);
+    openItem.back = false;
     state.item = cls;
     var s = it.s, h = "";
-    h += '<div class="phead"><div><div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
+    var prev = BACK.length ? loItem(BACK[BACK.length - 1]) : null;
+    h += '<div class="phead"><div>' + (prev ? '<button class="pback" id="backBtn">&larr; Back to ' + esc(fullName(prev)) + "</button>" : "") + '<div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
       '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
     h += '<div class="facts">';
@@ -656,7 +665,9 @@
     if (!fromRender) writeHash();
   }
 
+  var BACK = [];
   function closeItem(fromRender) {
+    BACK = [];
     $("panel").classList.remove("on"); $("panel").setAttribute("aria-hidden", "true");
     $("shade").classList.remove("on");
     if (state.item) { state.item = ""; if (!fromRender) writeHash(); }
@@ -698,7 +709,7 @@
     var box = document.getElementById("loadout"); if (!box) return;
     var list = LO.map(loItem).filter(Boolean);
     document.getElementById("loCount").textContent = list.length;
-    document.getElementById("loFab").style.display = list.length ? "" : "none";
+    document.getElementById("loFab").style.display = list.length || SAVED.length ? "" : "none";
     var price = 0, weight = 0, slots = 0, prot = 0, noPrice = 0, warn = [], worn = {};
     var guns = list.filter(function (x) { return x.cat === "Guns"; });
     list.forEach(function (x) {
@@ -714,13 +725,25 @@
         if (!fits) warn.push(x.name + " doesn't fit " + (guns.length === 1 ? guns[0].name : "any gun in this loadout") + ".");
       }
     });
-    box.querySelector(".lobody").innerHTML = list.length ? "<div class='lototal'><div><span>Total price</span><b>" + fmt(price) + "</b></div><div><span>Weight</span><b>" + fmt(Math.round(weight / 100) / 10) + " kg</b></div><div><span>Storage</span><b>" + fmt(slots) + " slots</b></div><div><span>Best armour</span><b>" + (prot ? prot + "%" : "none") + "</b></div></div>" +
+    box.querySelector(".lobody").innerHTML = (list.length ? "<div class='lototal'><div><span>Total price</span><b>" + fmt(price) + "</b></div><div><span>Weight</span><b>" + fmt(Math.round(weight / 100) / 10) + " kg</b></div><div><span>Storage</span><b>" + fmt(slots) + " slots</b></div><div><span>Best armour</span><b>" + (prot ? prot + "%" : "none") + "</b></div></div>" +
       (noPrice ? "<p class='lonote'>" + noPrice + " item(s) aren't sold at traders, so they're not in the price.</p>" : "") +
       (warn.length ? "<div class='lowarn'>" + warn.map(esc).join("<br>") + "</div>" : "") +
       "<div class='loitems'>" + list.map(function (x) { return "<div class='loi'><a href='#item=" + encodeURIComponent(x.cls) + "' data-open='" + esc(x.cls) + "'>" + esc(fullName(x)) + "</a><span>" + (x.price > 0 ? fmt(x.price) : "not sold") + "</span><button data-lorm='" + esc(x.cls) + "' aria-label='Remove'>×</button></div>"; }).join("") + "</div>" +
-      "<div class='loact'><button id='loShare'>Copy share link</button><button id='loClear'>Clear</button></div>"
-      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot.</p>";
+      "<div class='loact'><button id='loShare'>Copy share link</button><button id='loClear'>Clear</button></div>" +
+      "<div class='losave'><input id='loName' type='text' maxlength='40' placeholder='Name this loadout, e.g. Sniper kit'><button id='loSave'>Save</button></div>"
+      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot. Save it with a name and load it again any time.</p>") + savedHtml();
   }
+  // saved loadouts: kept on this device, pick one to load it again
+  var SAVED = [];
+  try { SAVED = JSON.parse(localStorage.getItem("brazzLoadouts") || "[]"); } catch (e) {}
+  function savedHtml() {
+    if (!SAVED.length) return "";
+    return "<div class='losaved'><div class='lst'>Saved loadouts</div>" + SAVED.map(function (s, i) {
+      var tot = s.items.map(loItem).filter(Boolean).reduce(function (a, x) { return a + (x.price > 0 ? x.price : 0); }, 0);
+      return "<div class='loi'><a href='#' data-loload='" + i + "'>" + esc(s.name) + " <small>(" + s.items.length + " items · " + fmt(tot) + ")</small></a><span></span><button data-lodel='" + i + "' aria-label='Delete'>×</button></div>";
+    }).join("") + "</div>";
+  }
+  function savedStore() { try { localStorage.setItem("brazzLoadouts", JSON.stringify(SAVED)); } catch (e) {} }
   function loToggle(c) { var k = LO.indexOf(c); if (k >= 0) LO.splice(k, 1); else LO.push(c); loSave(); }
   function loInit() {
     var m = /(?:^|[#&])loadout=([^&]+)/.exec(location.hash);
@@ -732,11 +755,19 @@
     box.addEventListener("click", function (e) {
       if (e.target.id === "loClose") return box.classList.remove("open");
       if (e.target.id === "loClear") { LO = []; return loSave(); }
+      if (e.target.id === "loSave") {
+        var nm = (document.getElementById("loName").value || "").trim() || ("Loadout " + (SAVED.length + 1));
+        var ex = SAVED.findIndex(function (s) { return s.name.toLowerCase() === nm.toLowerCase(); });
+        var rec = { name: nm, items: LO.slice() };
+        if (ex >= 0) SAVED[ex] = rec; else SAVED.unshift(rec);
+        savedStore(); loDraw(); return;
+      }
+      var ld = e.target.closest("[data-loload]"); if (ld) { e.preventDefault(); LO = SAVED[+ld.dataset.loload].items.slice(); loSave(); if (state.item) openItem(state.item, true); return; }
+      var dl = e.target.closest("[data-lodel]"); if (dl) { SAVED.splice(+dl.dataset.lodel, 1); savedStore(); loDraw(); return; }
       if (e.target.id === "loShare") { var u = location.origin + location.pathname + "#loadout=" + encodeURIComponent(LO.join(",")); navigator.clipboard && navigator.clipboard.writeText(u); e.target.textContent = "Link copied"; return; }
       var rm = e.target.closest("[data-lorm]"); if (rm) { loToggle(rm.dataset.lorm); if (state.item) openItem(state.item, true); return; }
       var op = e.target.closest("[data-open]"); if (op) { e.preventDefault(); openItem(op.dataset.open); }
     });
-    var keep = document.getElementById("loFab"); keep.style.display = "none";
     loDraw();
   }
 
@@ -778,6 +809,7 @@
       if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); return; }
       var srch = e.target.closest("[data-search]");
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
+      if (e.target.closest("#backBtn")) { openItem.back = true; openItem(BACK.pop()); return; }
       var lo = e.target.closest("[data-lo]");
       if (lo) { loToggle(lo.dataset.lo); openItem(lo.dataset.lo, true); return; }
       var ch = e.target.closest(".chip[data-i]");
