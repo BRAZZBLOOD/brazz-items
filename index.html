@@ -166,6 +166,7 @@
   @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @media (prefers-reduced-motion: reduce) { .stat .bar i { animation: none; } }
   .stat .note { display: block; font-size: 11px; color: #7c7465; }
+  .vfrom { font-size: 12px; color: #7c7465; margin: 6px 0 0; }
   .info { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
   .info .k { color: var(--muted); font-size: 13.5px; }
   .slot { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
@@ -306,7 +307,7 @@
     "Blast Damage", "Blast Radius (m)", "Blast Reach (m)", "Fullness Index", "Digestibility",
     "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
   ];
-  var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1 };
+  var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1, "Values From": 1 };
 
   // ----- State -----
   var D, items = [], fitsOn = [], boxesOf = [], catMeta = {}, stats = {};
@@ -624,6 +625,7 @@
         h += '<div class="stat"><div class="k">' + esc(f) + (LOWER_BETTER[f] ? '<span class="note">' + LOWER_BETTER[f] + "</span>" : "") + '</div><div class="bar"><i style="width:' + barPct(it.cat, f, s[f]).toFixed(1) + '%"></i></div><div class="v">' + esc(fmt(s[f])) + "</div></div>";
       });
     }
+    if (s["Values From"]) h += '<div class="vfrom">Food values are from the opened version (' + esc(s["Values From"]) + '), since the game only sets them once it\'s opened.</div>';
 
     if (it.box !== undefined || s["Box Of"]) {
       var inside = it.box !== undefined ? items[it.box] : null;
