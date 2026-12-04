@@ -339,6 +339,16 @@
     CATS.forEach(function (c, i) { catMeta[c.key] = { label: c.label, stats: c.stats, order: i }; });
     D.cats.forEach(function (c) { if (!catMeta[c]) catMeta[c] = { label: c, stats: ALL_STATS, order: 99 }; });
 
+    // closed cans: the game only puts food values on the opened can, so borrow them when that item is in the list
+    (function () {
+      var byK = {}; D.items.forEach(function (x) { byK[x.k.toLowerCase()] = x; });
+      var FOOD = ["Energy (whole item)", "Water (whole item)", "Nutrition Index", "Fullness Index", "Digestibility", "Cooked Energy (whole item)"].map(function (f) { return String(D.fields.indexOf(f)); }).filter(function (f) { return f !== "-1"; });
+      D.items.forEach(function (x) {
+        var op = byK[x.k.toLowerCase() + "_opened"]; if (!op || !op.s) return;
+        x.s = x.s || {};
+        FOOD.forEach(function (f) { if (x.s[f] === undefined && op.s[f] !== undefined) x.s[f] = op.s[f]; });
+      });
+    })();
     items = D.items.map(function (it, i) {
       var s = {};
       if (it.s) Object.keys(it.s).forEach(function (fi) { s[D.fields[fi]] = it.s[fi]; });
