@@ -131,33 +131,13 @@
   .stat .v { text-align: right; font-weight: 600; }
   .pback { background: none; border: 1px solid var(--line); color: var(--brass); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; margin: 0 0 10px; }
   .pback:hover { border-color: var(--brass); }
-  .losave { display: flex; gap: 6px; margin-top: 10px; } .losave input { flex: 1; background: var(--panel2, #1d1a14); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; }
-  .losave button { background: var(--brass); color: #17130a; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
-  .losaved { margin-top: 14px; } .losaved .lst { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); font-size: 13px; margin-bottom: 4px; }
-  .losaved small { color: var(--muted); }
   .lobtn { margin: 12px 0 2px; }
   .btn-lo { background: rgba(201,162,76,.12); border: 1px solid var(--brass); color: var(--brass); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
   .btn-lo:hover { background: var(--brass); color: #17130a; }
+  .lorm { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; margin-left: 6px; } .lorm:hover { color: var(--text); }
   .where { display: flex; flex-wrap: wrap; gap: 8px; }
   .wb { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel2, #1d1a14); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
   .wb:hover { border-color: var(--brass); } .wb span { color: var(--muted); font-size: 12.5px; }
-  .lofab { position: fixed; right: 18px; bottom: 18px; z-index: 60; background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 12px 18px; font: inherit; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: pointer; }
-  .lofab b { background: #17130a; color: var(--brass); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
-  .lodrawer { position: fixed; right: 18px; bottom: 74px; z-index: 61; width: min(420px, calc(100vw - 36px)); max-height: 70vh; overflow: auto; background: var(--panel, #16140f); border: 1px solid var(--brass); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.6); display: none; }
-  .lodrawer.open { display: block; }
-  .lohead { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--brass); }
-  .lohead button, .loi button { background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
-  .lobody { padding: 12px 16px; }
-  .lototal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .lototal div { background: var(--panel2, #1d1a14); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
-  .lototal span { display: block; font-size: 12px; color: var(--muted); } .lototal b { font-family: Oswald, sans-serif; font-size: 20px; color: var(--brass); font-weight: 500; }
-  .lowarn { background: rgba(163,32,28,.15); border: 1px solid var(--blood, #a3201c); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
-  .lonote { color: var(--muted); font-size: 13.5px; }
-  .loi { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
-  .loi a { color: var(--text); text-decoration: none; } .loi a:hover { color: var(--brass); } .loi span { color: var(--brass); }
-  .loact { display: flex; gap: 8px; margin-top: 10px; } .loact button { flex: 1; background: var(--panel2, #1d1a14); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px; font: inherit; cursor: pointer; }
-  .loact button:hover { border-color: var(--brass); }
-  .lobig { flex: 1; text-align: center; background: var(--brass); color: #17130a; border-radius: 8px; padding: 9px; font-weight: 700; text-decoration: none; }
   .stat .bar { height: 7px; margin: 0; }
   /* item panel: stat bars slide up to their value when the item opens */
   .stat .bar i { transform-origin: left center; animation: barGrow .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -614,7 +594,9 @@
     if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
     if (s["Weight (g)"]) h += '<div class="fact"><div class="k">Weight</div><div class="v">' + esc(fmt(s["Weight (g)"])) + " g</div></div>";
     h += "</div>";
-    h += '<div class="lobtn"><button class="btn-lo" data-lo="' + esc(it.cls) + '">' + (LO.indexOf(it.cls) >= 0 ? "✓ In your loadout (remove)" : "+ Add to loadout") + "</button></div>";
+    h += '<div class="lobtn">' + (loHas(it.cls)
+      ? '<button class="btn-lo" data-logo="1">In your loadout: show the Loadout Builder</button> <button class="lorm" data-lorm="' + esc(it.cls) + '">Remove</button>'
+      : '<button class="btn-lo" data-lo="' + esc(it.cls) + '">+ Add to Loadout Builder</button>') + "</div>";
     var wb = whereBuy(it);
     if (wb.length) h += "<h3>Where to buy it<span class=\"n\">tap a trader to see it on the map and its full menu</span></h3><div class=\"where\">" + wb.map(function (w) {
       var pr = PRow ? atPlace(PRow, w) : null;
@@ -740,76 +722,36 @@
     return w || [];
   }
 
-  // ----- Loadout builder: add items, see the total price, weight, storage and protection -----
-  var LO = [];
-  try { LO = JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) {}
-  function loSave() { try { localStorage.setItem("brazzLoadout", JSON.stringify(LO)); } catch (e) {} loDraw(); }
-  function loItem(c) { for (var x = 0; x < items.length; x++) if (items[x].cls === c) return items[x]; return null; }
-  function loDraw() {
-    var box = document.getElementById("loadout"); if (!box) return;
-    var list = LO.map(loItem).filter(Boolean);
-    document.getElementById("loCount").textContent = list.length;
-    document.getElementById("loFab").style.display = list.length || SAVED.length ? "" : "none";
-    var price = 0, weight = 0, slots = 0, prot = 0, noPrice = 0, warn = [], worn = {};
-    var guns = list.filter(function (x) { return x.cat === "Guns"; });
-    list.forEach(function (x) {
-      if (x.price > 0) price += x.price; else noPrice++;
-      weight += +x.s["Weight (g)"] || 0;
-      if (x.cat === "Clothing And Armour") {
-        slots += +x.s["Cargo Slots"] || 0;
-        prot = Math.max(prot, +x.s["Bullet Protection %"] || 0);
-        var ws = x.s["Worn Slot"]; if (ws) { if (worn[ws]) warn.push("Two items for the " + ws + " slot: " + worn[ws] + " and " + x.name + ". You can only wear one."); worn[ws] = x.name; }
-      }
-      if ((x.cat === "Weapon Attachments" || x.cat === "Magazines") && guns.length) {
-        var fits = fitsOn[x.i].some(function (f) { return guns.some(function (g) { return g.i === f[0]; }); });
-        if (!fits) warn.push(x.name + " doesn't fit " + (guns.length === 1 ? guns[0].name : "any gun in this loadout") + ".");
-      }
-    });
-    box.querySelector(".lobody").innerHTML = (list.length ? "<div class='lototal'><div><span>Total price</span><b>" + fmt(price) + "</b></div><div><span>Weight</span><b>" + fmt(Math.round(weight / 100) / 10) + " kg</b></div><div><span>Storage</span><b>" + fmt(slots) + " slots</b></div><div><span>Best armour</span><b>" + (prot ? prot + "%" : "none") + "</b></div></div>" +
-      (noPrice ? "<p class='lonote'>" + noPrice + " item(s) aren't sold at traders, so they're not in the price.</p>" : "") +
-      (warn.length ? "<div class='lowarn'>" + warn.map(esc).join("<br>") + "</div>" : "") +
-      "<div class='loitems'>" + list.map(function (x) { return "<div class='loi'><a href='#item=" + encodeURIComponent(x.cls) + "' data-open='" + esc(x.cls) + "'>" + esc(fullName(x)) + "</a><span>" + (x.price > 0 ? fmt(x.price) : "not sold") + "</span><button data-lorm='" + esc(x.cls) + "' aria-label='Remove'>×</button></div>"; }).join("") + "</div>" +
-      "<div class='loact'><a class='lobig' href='../#loadout'>Open in the Loadout Builder</a></div>" +
-      "<div class='loact'><button id='loShare'>Copy share link</button><button id='loClear'>Clear</button></div>" +
-      "<div class='losave'><input id='loName' type='text' maxlength='40' placeholder='Name this loadout, e.g. Sniper kit'><button id='loSave'>Save</button></div>"
-      : "<p class='lonote'>Open any item and press <b>+ Add to loadout</b>. Your gun, attachments, armour, backpack and clothes add up here: total price, weight, storage and protection. It warns you if an attachment or mag doesn't fit your gun, or two items need the same slot. Save it with a name and load it again any time.</p><p class='lonote'>Want slots, live stats and only parts that fit? Try the <a href='../#loadout' style='color:var(--brass)'>Loadout Builder</a> on the home page.</p>") + savedHtml();
+  // ----- Loadout: one system. Items go into the Loadout Builder on the home page (same saved list) -----
+  var LB_URL = "https://brazzblood.github.io/#loadout";
+  function loGet() { try { return JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) { return []; } }
+  function loHas(c) { return loGet().some(function (k) { return String(k).toLowerCase() === String(c).toLowerCase(); }); }
+  // the Loadout Builder opens in its own window/tab and stays open: adding more items updates it live
+  function loGo() {
+    var w = null;
+    try { w = window.open("", "brazzLB"); } catch (e) {}
+    if (!w) { location.href = LB_URL; return; }   // pop-ups blocked: just go there
+    try {
+      if (!w.location.href || w.location.href === "about:blank") w.location.href = LB_URL;
+      else if (w.location.hash !== "#loadout") w.location.hash = "#loadout";
+    } catch (e) { w.location.href = LB_URL; }
+    try { w.focus(); } catch (e) {}
   }
-  // saved loadouts: kept on this device, pick one to load it again
-  var SAVED = [];
-  try { SAVED = JSON.parse(localStorage.getItem("brazzLoadouts") || "[]"); } catch (e) {}
-  function savedHtml() {
-    if (!SAVED.length) return "";
-    return "<div class='losaved'><div class='lst'>Saved loadouts</div>" + SAVED.map(function (s, i) {
-      var tot = s.items.map(loItem).filter(Boolean).reduce(function (a, x) { return a + (x.price > 0 ? x.price : 0); }, 0);
-      return "<div class='loi'><a href='#' data-loload='" + i + "'>" + esc(s.name) + " <small>(" + s.items.length + " items · " + fmt(tot) + ")</small></a><span></span><button data-lodel='" + i + "' aria-label='Delete'>×</button></div>";
-    }).join("") + "</div>";
+  function loAdd(c) {
+    var L = loGet();
+    if (!loHas(c)) { L.push(c); try { localStorage.setItem("brazzLoadout", JSON.stringify(L)); } catch (e) {} }
+    loGo();
   }
-  function savedStore() { try { localStorage.setItem("brazzLoadouts", JSON.stringify(SAVED)); } catch (e) {} }
-  function loToggle(c) { var k = LO.indexOf(c); if (k >= 0) LO.splice(k, 1); else LO.push(c); loSave(); }
+  function loRemove(c) {
+    var L = loGet().filter(function (k) { return String(k).toLowerCase() !== String(c).toLowerCase(); });
+    try { localStorage.setItem("brazzLoadout", JSON.stringify(L)); } catch (e) {}
+  }
   function loInit() {
+    // if the Loadout Builder window changes the loadout, update the button on the open item
+    window.addEventListener("storage", function (e) { if (e.key === "brazzLoadout" && state.item) openItem(state.item, true); });
+    // old share links from the item database (#loadout=a,b,c) now open in the Loadout Builder
     var m = /(?:^|[#&])loadout=([^&]+)/.exec(location.hash);
-    if (m) { LO = decodeURIComponent(m[1]).split(",").filter(Boolean); loSave(); }
-    var fab = document.createElement("button"); fab.id = "loFab"; fab.className = "lofab"; fab.innerHTML = "Loadout <b id='loCount'>0</b>";
-    var box = document.createElement("aside"); box.id = "loadout"; box.className = "lodrawer"; box.innerHTML = "<div class='lohead'><b>Your loadout</b><button id='loClose' aria-label='Close'>×</button></div><div class='lobody'></div>";
-    document.body.appendChild(fab); document.body.appendChild(box);
-    fab.onclick = function () { box.classList.toggle("open"); };
-    box.addEventListener("click", function (e) {
-      if (e.target.id === "loClose") return box.classList.remove("open");
-      if (e.target.id === "loClear") { LO = []; return loSave(); }
-      if (e.target.id === "loSave") {
-        var nm = (document.getElementById("loName").value || "").trim() || ("Loadout " + (SAVED.length + 1));
-        var ex = SAVED.findIndex(function (s) { return s.name.toLowerCase() === nm.toLowerCase(); });
-        var rec = { name: nm, items: LO.slice() };
-        if (ex >= 0) SAVED[ex] = rec; else SAVED.unshift(rec);
-        savedStore(); loDraw(); return;
-      }
-      var ld = e.target.closest("[data-loload]"); if (ld) { e.preventDefault(); LO = SAVED[+ld.dataset.loload].items.slice(); loSave(); if (state.item) openItem(state.item, true); return; }
-      var dl = e.target.closest("[data-lodel]"); if (dl) { SAVED.splice(+dl.dataset.lodel, 1); savedStore(); loDraw(); return; }
-      if (e.target.id === "loShare") { var u = location.origin + location.pathname + "#loadout=" + encodeURIComponent(LO.join(",")); navigator.clipboard && navigator.clipboard.writeText(u); e.target.textContent = "Link copied"; return; }
-      var rm = e.target.closest("[data-lorm]"); if (rm) { loToggle(rm.dataset.lorm); if (state.item) openItem(state.item, true); return; }
-      var op = e.target.closest("[data-open]"); if (op) { e.preventDefault(); openItem(op.dataset.open); }
-    });
-    loDraw();
+    if (m) { var u = "https://brazzblood.github.io/?lo=" + m[1] + "#loadout"; try { window.top.location.replace(u); } catch (e) { location.replace(u); } }
   }
 
   // ----- Address bar (so links to a search or an item can be shared) -----
@@ -852,7 +794,10 @@
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
       if (e.target.closest("#backBtn")) { openItem.back = true; openItem(BACK.pop()); return; }
       var lo = e.target.closest("[data-lo]");
-      if (lo) { loToggle(lo.dataset.lo); openItem(lo.dataset.lo, true); return; }
+      if (lo) { loAdd(lo.dataset.lo); openItem(lo.dataset.lo, true); return; }
+      if (e.target.closest("[data-logo]")) { loGo(); return; }
+      var lr = e.target.closest("[data-lorm]");
+      if (lr) { loRemove(lr.dataset.lorm); openItem(lr.dataset.lorm, true); return; }
       var ch = e.target.closest(".chip[data-i]");
       if (ch) openItem(items[+ch.dataset.i].cls);
     };
