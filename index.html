@@ -390,6 +390,7 @@
     readHash();
     bind();
     render();
+    loadMarket(data);
   }
 
   // Books (any mod) get their own tab
@@ -680,11 +681,19 @@
     if (state.item) { state.item = ""; if (!fromRender) writeHash(); }
   }
 
-  // ----- Where to buy it (from the website's trader guide, market.json) -----
+  // ----- Where to buy it: traders, menus and prices come from data.json (Item Database mod 1.6+).
+  // Older data.json without them: falls back to the website's market.json.
   var WHERE = null, PR = null, DEFSELL = 65;
-  fetch("../market.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mk) {
+  function loadMarket(d) {
+    if (d && Array.isArray(d.traders) && d.traders.length && Array.isArray(d.menus) && d.prices) {
+      var def = d.meta && d.meta["Default Sell Percent"];
+      return useMarket({ places: d.traders, menus: d.menus, pr: d.prices, def: def });
+    }
+    fetch("../market.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(useMarket).catch(function () {});
+  }
+  function useMarket(mk) {
     if (!mk || !mk.places) return;
-    WHERE = {}; PR = mk.pr || null; if (mk.def !== undefined) DEFSELL = +mk.def;
+    WHERE = {}; PR = mk.pr || null; if (mk.def !== undefined && mk.def !== null && !isNaN(+mk.def)) DEFSELL = +mk.def;
     var HOW = { 0: "buy only", 1: "buy & sell", 2: "sell only" };
     mk.places.forEach(function (pl) {
       (pl.menus || []).forEach(function (mi) {
@@ -699,7 +708,7 @@
       });
     });
     if (state.item) openItem(state.item, true);
-  }).catch(function () {});
+  }
   // Expansion's prices: static stock = always the min price; otherwise from the max (stock low) to the min (stock full).
   // Sell percent: the item's own, then the trader zone's, then the server default.
   function priceRow(it) {
