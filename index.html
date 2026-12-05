@@ -66,20 +66,22 @@
   .stab:hover { border-color: var(--brass-dim); }
   .stab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; margin-left: auto; }
   /* ---------- bloody tabs ---------- */
-  .tab, .stab { position: relative; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
-  .tab::after, .stab::after { content: ""; position: absolute; left: 50%; top: calc(100% - 2px); width: 6px; height: 0; margin-left: -3px; background: linear-gradient(180deg, #a3201c, #d23a31); border-radius: 0 0 4px 4px; opacity: 0; transition: height .35s cubic-bezier(.5,1.6,.5,1), opacity .2s; pointer-events: none; }
-  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f3e0dc; box-shadow: 0 0 0 1px rgba(210,58,49,.25), 0 6px 18px rgba(163,32,28,.35); }
-  .tab:hover::after, .stab:hover::after { height: 9px; opacity: 1; }
-  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.45), inset 0 -2px 0 rgba(163,32,28,.55); animation: tabEmber 2.8s ease-in-out infinite; }
-  .tab.on::after, .stab.on::after { height: 11px; opacity: 1; width: 7px; margin-left: -3.5px; background: linear-gradient(180deg, #8a1714, #d23a31); animation: tabDrip 3.2s ease-in-out infinite; }
-  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -2px 0 rgba(163,32,28,.55); } 50% { box-shadow: 0 0 20px rgba(210,58,49,.55), inset 0 -2px 0 rgba(210,58,49,.8); } }
-  @keyframes tabDrip { 0%, 100% { height: 8px; } 55% { height: 14px; } 70% { height: 9px; } }
-  .tab.hot, .stab.hot { border-color: var(--blood-bright); color: #fff1ec; background: linear-gradient(110deg, rgba(163,32,28,.55) 0%, rgba(163,32,28,.2) 40%, rgba(255,190,120,.35) 50%, rgba(163,32,28,.2) 60%, rgba(163,32,28,.55) 100%); background-size: 260% 100%; animation: tabShine 3.4s linear infinite; font-weight: 600; }
-  .tab.hot.on, .stab.hot.on { background: var(--brass); color: #17130a; animation: tabEmber 2.8s ease-in-out infinite; }
-  .tab.hot b, .stab.hot b { font-size: 10px; letter-spacing: .08em; background: #d23a31; color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-  @keyframes tabShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
-  nav.sitenav { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--blood) 15%, var(--blood-bright) 50%, var(--blood) 85%, transparent) 1; }
-  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::after, .stab::after { animation: none !important; transition: none; } }
+  .tab, .stab { position: relative; flex: 1 1 auto; text-align: center; padding: 9px 16px; font-size: 14.5px; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
+  .tab::before, .stab::before { content: ""; position: absolute; left: 8%; right: 8%; top: calc(100% - 3px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235e0b09'/%3E%3Cstop offset='.45' stop-color='%23a3161a'/%3E%3Cstop offset='1' stop-color='%23d42a26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,0H100V3C96,3 95,5 94.5,9C94,13.5 91.8,13.5 91.4,9C91,5 88,4 80,4C72,4 70.5,6 70,14C69.5,22 65.5,22 65,14C64.6,6 62,4 52,4C44,4 42.4,5 42,8.5C41.6,12 39.2,12 38.8,8.5C38.4,5 34,3.6 26,3.6C18,3.6 16.4,5 16,11C15.6,17.5 12.2,17.5 11.8,11C11.4,5 8,3 0,3Z'/%3E%3Cpath fill='%23ff8a7a' opacity='.35' d='M66.2,9C66.4,13 67.4,15 68.2,13C68.6,11 68,9 67,8.5Z'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; transform: scaleY(0); transform-origin: top; transition: transform .55s cubic-bezier(.55,0,.75,.6); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); z-index: 2; }
+  .tab::after, .stab::after { content: ""; position: absolute; left: 68%; top: calc(100% + 8px); width: 5px; height: 7px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 30%, #ff7a6a, #c21f1c 45%, #6d0c0a); opacity: 0; pointer-events: none; z-index: 2; }
+  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f6e2de; box-shadow: 0 0 0 1px rgba(210,58,49,.3), 0 6px 18px rgba(163,32,28,.4); }
+  .tab:hover::before, .stab:hover::before { transform: scaleY(1); }
+  .tab:hover::after, .stab:hover::after { animation: bDrop 1.6s .5s ease-in 1 both; }
+  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.4), inset 0 -3px 0 #8e1412; animation: tabEmber 3s ease-in-out infinite; }
+  .tab.on::before, .stab.on::before { transform: scaleY(1); animation: bOoze 4.5s ease-in-out infinite; }
+  .tab.on::after, .stab.on::after { animation: bDrop 3.2s 1s ease-in infinite; }
+  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -3px 0 #8e1412; } 50% { box-shadow: 0 0 22px rgba(210,58,49,.6), inset 0 -3px 0 #c21f1c; } }
+  @keyframes bOoze { 0%, 100% { transform: scaleY(.85); } 45% { transform: scaleY(1.25); } 60% { transform: scaleY(.95); } }
+  @keyframes bDrop { 0% { opacity: 0; transform: translateY(-6px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 55% { opacity: 1; transform: translateY(2px) scale(1, 1.15); } 100% { opacity: 0; transform: translateY(26px) scale(.8, 1.3); } }
+  nav.sitenav { position: relative; z-index: 5; border-bottom: 0; }
+  header.top { position: relative; z-index: 6; }
+  nav.sitenav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' preserveAspectRatio='none'%3E%3Cpath fill='%238e1412' d='M0,0H240V2.5C228,2.5 226,3.5 225.5,6C225,9 222.6,9 222.2,6C221.8,3.5 214,3 196,3C178,3 176.5,4 176,9C175.5,14.5 172,14.5 171.6,9C171.2,4 166,3 140,3C116,3 114.5,4 114,6.5C113.6,9 111.6,9 111.2,6.5C110.8,4 104,2.8 80,2.8C60,2.8 58.6,4 58.2,10.5C57.8,15.5 54.4,15.5 54,10.5C53.6,4 50,2.5 30,2.5C14,2.5 12.4,3.4 12,5.5C11.6,7.6 9.6,7.6 9.2,5.5C8.8,3.4 6,2.5 0,2.5Z'/%3E%3C/svg%3E") left top / 240px 12px repeat-x; pointer-events: none; opacity: .9; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::before, .stab::before, .tab::after, .stab::after { animation: none !important; transition: none; } }
   .framed nav.sitenav, .framed .hbtns { display: none; }
 
   /* Controls */
@@ -218,7 +220,7 @@
   </div>
   <nav class="sitenav" id="sitenav"><div class="wrap">
     <a class="stab" href="https://brazzblood.github.io/#home" target="_top">Home</a>
-    <a class="stab hot" href="https://brazzblood.github.io/#guide" target="_top">Site Guide<b>NEW</b></a>
+    <a class="stab" href="https://brazzblood.github.io/#guide" target="_top">Site Guide</a>
     <a class="stab" href="https://brazzblood.github.io/#new" target="_top">New Here</a>
     <a class="stab" href="https://brazzblood.github.io/#rules" target="_top">Rules</a>
     <a class="stab" href="https://brazzblood.github.io/#building" target="_top">Base Building</a>
