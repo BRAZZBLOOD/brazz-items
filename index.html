@@ -595,9 +595,7 @@
     if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
     if (s["Weight (g)"]) h += '<div class="fact"><div class="k">Weight</div><div class="v">' + esc(fmt(s["Weight (g)"])) + " g</div></div>";
     h += "</div>";
-    h += '<div class="lobtn">' + (loHas(it.cls)
-      ? '<button class="btn-lo" data-logo="1">In your loadout: show the Loadout Builder</button> <button class="lorm" data-lorm="' + esc(it.cls) + '">Remove</button>'
-      : '<button class="btn-lo" data-lo="' + esc(it.cls) + '">+ Add to Loadout Builder</button>') + "</div>";
+    h += '<div class="lobtn">' + loBtn(it.cls) + "</div>";
     var wb = whereBuy(it);
     if (wb.length) h += "<h3>Where to buy it<span class=\"n\">tap a trader to see it on the map and its full menu</span></h3><div class=\"where\">" + wb.map(function (w) {
       var pr = PRow ? atPlace(PRow, w) : null;
@@ -733,6 +731,14 @@
 
   // ----- Loadout: one system. Items go into the Loadout Builder on the home page (same saved list) -----
   var LB_URL = "https://brazzblood.github.io/#loadout";
+  function loItem(c) { for (var x = 0; x < items.length; x++) if (items[x].cls === c) return items[x]; return null; }
+  function loBtn(c) {
+    return loHas(c)
+      ? '<button class="btn-lo" data-logo="1">In your loadout: show the Loadout Builder</button> <button class="lorm" data-lorm="' + esc(c) + '">Remove</button>'
+      : '<button class="btn-lo" data-lo="' + esc(c) + '">+ Add to Loadout Builder</button>';
+  }
+  // only redraw the loadout button: never re-open the item, so the page doesn't jump
+  function loRefresh() { var b = document.querySelector(".lobtn"); if (b && state.item) b.innerHTML = loBtn(state.item); }
   function loGet() { try { return JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) { return []; } }
   function loHas(c) { return loGet().some(function (k) { return String(k).toLowerCase() === String(c).toLowerCase(); }); }
   // the Loadout Builder opens in its own window/tab and stays open: adding more items updates it live
@@ -757,7 +763,7 @@
   }
   function loInit() {
     // if the Loadout Builder window changes the loadout, update the button on the open item
-    window.addEventListener("storage", function (e) { if (e.key === "brazzLoadout" && state.item) openItem(state.item, true); });
+    window.addEventListener("storage", function (e) { if (e.key === "brazzLoadout") loRefresh(); });
     // old share links from the item database (#loadout=a,b,c) now open in the Loadout Builder
     var m = /(?:^|[#&])loadout=([^&]+)/.exec(location.hash);
     if (m) { var u = "https://brazzblood.github.io/?lo=" + m[1] + "#loadout"; try { window.top.location.replace(u); } catch (e) { location.replace(u); } }
@@ -803,10 +809,10 @@
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
       if (e.target.closest("#backBtn")) { openItem.back = true; openItem(BACK.pop()); return; }
       var lo = e.target.closest("[data-lo]");
-      if (lo) { loAdd(lo.dataset.lo); openItem(lo.dataset.lo, true); return; }
+      if (lo) { loAdd(lo.dataset.lo); loRefresh(); return; }
       if (e.target.closest("[data-logo]")) { loGo(); return; }
       var lr = e.target.closest("[data-lorm]");
-      if (lr) { loRemove(lr.dataset.lorm); openItem(lr.dataset.lorm, true); return; }
+      if (lr) { loRemove(lr.dataset.lorm); loRefresh(); return; }
       var ch = e.target.closest(".chip[data-i]");
       if (ch) openItem(items[+ch.dataset.i].cls);
     };
