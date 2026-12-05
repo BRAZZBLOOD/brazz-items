@@ -199,6 +199,9 @@
     select { max-width: none; min-width: 0; width: 100%; padding: 10px 8px; font-size: 14px; }
     .row .price { font-size: 15px; }
   }
+  .wb .wbp { display: block; margin-top: 3px; color: var(--muted, #a59c8a); font-size: 12.5px; }
+  .wb .wbp b { color: var(--brass, #c9a24c); font-weight: 600; }
+  .wbn { font-size: 12px; color: #7c7465; margin: 6px 0 0; }
 </style>
 </head>
 <body>
@@ -599,13 +602,13 @@
     if (!fromRender && !openItem.back && state.item && state.item !== cls && $("panel").classList.contains("on")) BACK.push(state.item);
     openItem.back = false;
     state.item = cls;
-    var s = it.s, h = "";
+    var s = it.s, h = "", PRow = priceRow(it);
     var prev = BACK.length ? loItem(BACK[BACK.length - 1]) : null;
     h += '<div class="phead"><div>' + (prev ? '<button class="pback" id="backBtn">&larr; Back to ' + esc(fullName(prev)) + "</button>" : "") + '<div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
       '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
     h += '<div class="facts">';
-    h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
+    h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (PRow ? esc(money(PRow[0], PRow[3] ? PRow[0] : Math.max(PRow[0], PRow[1]))) : s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
     if (s["Trader Category"]) h += '<div class="fact"><div class="k">Trader section</div><div class="v">' + esc(s["Trader Category"]) + "</div></div>";
     if (s.Group) h += '<div class="fact"><div class="k">Type</div><div class="v">' + esc(s.Group) + "</div></div>";
     if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
@@ -614,8 +617,10 @@
     h += '<div class="lobtn"><button class="btn-lo" data-lo="' + esc(it.cls) + '">' + (LO.indexOf(it.cls) >= 0 ? "✓ In your loadout (remove)" : "+ Add to loadout") + "</button></div>";
     var wb = whereBuy(it);
     if (wb.length) h += "<h3>Where to buy it<span class=\"n\">tap a trader to see it on the map and its full menu</span></h3><div class=\"where\">" + wb.map(function (w) {
-      return '<a class="wb" href="../?tp=' + encodeURIComponent(w.place) + '#trader-guide" target="_blank" rel="noopener"><b>' + esc(w.place) + "</b><span>" + esc(w.menu) + " · " + esc(w.how) + "</span></a>";
-    }).join("") + "</div>";
+      var pr = PRow ? atPlace(PRow, w) : null;
+      return '<a class="wb" href="../?tp=' + encodeURIComponent(w.place) + '#trader-guide" target="_blank" rel="noopener"><b>' + esc(w.place) + "</b><span>" + esc(w.menu) + " · " + esc(w.how) + "</span>" +
+        (pr ? '<span class="wbp">' + (pr.buy ? "Buy <b>" + esc(pr.buy) + "</b>" : "") + (pr.buy && pr.sell ? " · " : "") + (pr.sell ? "Sells for <b>" + esc(pr.sell) + "</b>" : "") + "</span>" : "") + "</a>";
+    }).join("") + "</div>" + (PRow && wb.some(function (w) { return w.mode !== 0; }) ? '<p class="wbn">Sell prices are for an item in pristine condition. Traders pay 75% of that for worn, 50% for damaged, 25% for badly damaged and nothing for ruined.' + (PRow[3] ? "" : " This item's price moves with the trader's stock: cheaper when they have plenty, dearer when they're low.") + "</p>" : "");
     if (it.d) h += '<p class="desc">' + esc(it.d) + "</p>";
 
     var statRows = STAT_ORDER.filter(function (f) { return s[f] !== undefined && isNum(s[f]) && f !== "Weight (g)"; });
@@ -694,10 +699,10 @@
   }
 
   // ----- Where to buy it (from the website's trader guide, market.json) -----
-  var WHERE = null;
+  var WHERE = null, PR = null, DEFSELL = 65;
   fetch("../market.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (mk) {
     if (!mk || !mk.places) return;
-    WHERE = {};
+    WHERE = {}; PR = mk.pr || null; if (mk.def !== undefined) DEFSELL = +mk.def;
     var HOW = { 0: "buy only", 1: "buy & sell", 2: "sell only" };
     mk.places.forEach(function (pl) {
       (pl.menus || []).forEach(function (mi) {
@@ -706,13 +711,28 @@
           (c.items || []).forEach(function (x) {
             if (x[1] === 3) return; // hidden
             var k = String(x[0]).toLowerCase(), list = WHERE[k] = WHERE[k] || [];
-            if (!list.some(function (w) { return w.place === pl.n; })) list.push({ place: pl.n, menu: menu.n, how: HOW[x[1]] || "buy & sell" });
+            if (!list.some(function (w) { return w.place === pl.n; })) list.push({ place: pl.n, menu: menu.n, how: HOW[x[1]] || "buy & sell", mode: x[1], b: pl.b === undefined ? 100 : pl.b, s: pl.s === undefined ? -1 : pl.s });
           });
         });
       });
     });
     if (state.item) openItem(state.item, true);
   }).catch(function () {});
+  // Expansion's prices: static stock = always the min price; otherwise from the max (stock low) to the min (stock full).
+  // Sell percent: the item's own, then the trader zone's, then the server default.
+  function priceRow(it) {
+    if (!PR) return null;
+    var r = PR[it.cls.toLowerCase()];
+    if (!r && it.variantOf !== undefined && items[it.variantOf]) r = PR[items[it.variantOf].cls.toLowerCase()];
+    return r || null;
+  }
+  function money(lo, hi) { lo = Math.round(lo); hi = Math.round(hi); return hi > lo ? fmt(lo) + " - " + fmt(hi) : fmt(lo); }
+  function atPlace(r, w) {
+    var lo = r[0], hi = r[3] ? r[0] : Math.max(r[0], r[1]), sp = r[2] >= 0 ? r[2] : (w.s >= 0 ? w.s : DEFSELL), o = {};
+    if (w.mode !== 2) o.buy = money(lo * w.b / 100, hi * w.b / 100);
+    if (w.mode !== 0) o.sell = sp > 0 ? money(lo * sp / 100, hi * sp / 100) : "nothing";
+    return o;
+  }
   function whereBuy(it) {
     if (!WHERE) return [];
     var w = WHERE[it.cls.toLowerCase()];
