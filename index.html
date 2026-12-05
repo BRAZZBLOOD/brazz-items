@@ -134,6 +134,10 @@
   .lobtn { margin: 12px 0 2px; }
   .btn-lo { background: rgba(201,162,76,.12); border: 1px solid var(--brass); color: var(--brass); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
   .btn-lo:hover { background: var(--brass); color: #17130a; }
+  .chip .qa { display: inline-block; margin-left: 7px; width: 18px; height: 18px; line-height: 16px; text-align: center; border-radius: 50%; border: 1px solid var(--brass); color: var(--brass); font-weight: 700; font-size: 13px; vertical-align: 1px; }
+  .chip .qa:hover { background: var(--brass); color: #17130a; }
+  .lotoast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #17130a; border: 1px solid var(--brass); color: var(--brass); padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 90; transition: opacity .2s, transform .2s; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .lotoast.on { opacity: 1; transform: translate(-50%, 0); }
   .lorm { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; margin-left: 6px; } .lorm:hover { color: var(--text); }
   .where { display: flex; flex-wrap: wrap; gap: 8px; }
   .wb { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel2, #1d1a14); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
@@ -664,6 +668,7 @@
     h += "</div>";
     var panel = $("panel");
     panel.innerHTML = h;
+    loPlus();
     panel.scrollTop = 0;
     panel.classList.add("on"); panel.setAttribute("aria-hidden", "false");
     $("shade").classList.add("on");
@@ -738,7 +743,34 @@
       : '<button class="btn-lo" data-lo="' + esc(c) + '">+ Add to Loadout Builder</button>';
   }
   // only redraw the loadout button: never re-open the item, so the page doesn't jump
-  function loRefresh() { var b = document.querySelector(".lobtn"); if (b && state.item) b.innerHTML = loBtn(state.item); }
+  function loRefresh() { var b = document.querySelector(".lobtn"); if (b && state.item) b.innerHTML = loBtn(state.item); loPlus(); }
+  // quick add: on a gun that's in your loadout, each attachment gets a small + while its slot is still empty
+  function loPlus() {
+    var panel = $("panel"); if (!panel) return;
+    var it = state.item ? loItem(state.item) : null;
+    var on = !!(it && it.cat === "Guns" && it.t && loHas(it.cls));
+    var L = loGet().map(function (k) { return String(k).toLowerCase(); });
+    panel.querySelectorAll('.chips[data-list^="t"]').forEach(function (box) {
+      var list = (it && it.t && it.t[+box.dataset.list.slice(1)]) || [];
+      var full = on && list.some(function (j) { return L.indexOf(items[j].cls.toLowerCase()) >= 0; });
+      box.querySelectorAll(".chip[data-i]").forEach(function (c) {
+        var q = c.querySelector(".qa"), want = on && !full;
+        if (want && !q) c.insertAdjacentHTML("beforeend", '<span class="qa" data-qa="' + esc(items[+c.dataset.i].cls) + '" title="Quick add to your loadout" aria-label="Quick add to your loadout">+</span>');
+        else if (!want && q) q.remove();
+      });
+    });
+  }
+  function loQuick(c) {
+    var L = loGet();
+    if (!loHas(c)) { L.push(c); try { localStorage.setItem("brazzLoadout", JSON.stringify(L)); } catch (e) {} }
+    loRefresh();
+    var o = loItem(c); loToast("Added to your loadout: " + (o ? fullName(o) : c));
+  }
+  function loToast(msg) {
+    var t = document.getElementById("loToast");
+    if (!t) { t = document.createElement("div"); t.id = "loToast"; t.className = "lotoast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("on"); clearTimeout(loToast.k); loToast.k = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
   function loGet() { try { return JSON.parse(localStorage.getItem("brazzLoadout") || "[]"); } catch (e) { return []; } }
   function loHas(c) { return loGet().some(function (k) { return String(k).toLowerCase() === String(c).toLowerCase(); }); }
   // the Loadout Builder opens in its own window/tab and stays open: adding more items updates it live
@@ -764,6 +796,7 @@
   function loInit() {
     // if the Loadout Builder window changes the loadout, update the button on the open item
     window.addEventListener("storage", function (e) { if (e.key === "brazzLoadout") loRefresh(); });
+    window.addEventListener("focus", loRefresh);
     // old share links from the item database (#loadout=a,b,c) now open in the Loadout Builder
     var m = /(?:^|[#&])loadout=([^&]+)/.exec(location.hash);
     if (m) { var u = "https://brazzblood.github.io/?lo=" + m[1] + "#loadout"; try { window.top.location.replace(u); } catch (e) { location.replace(u); } }
@@ -804,7 +837,7 @@
       var c = e.target.closest("[data-copy]");
       if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy); c.textContent = "copied"; setTimeout(function () { c.textContent = "copy"; }, 1200); return; }
       var all = e.target.closest("[data-showall]");
-      if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); return; }
+      if (all) { var box = all.parentNode; box.innerHTML = box.dataset.all.split(",").map(function (j) { return chip(+j); }).join(""); loPlus(); return; }
       var srch = e.target.closest("[data-search]");
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
       if (e.target.closest("#backBtn")) { openItem.back = true; openItem(BACK.pop()); return; }
@@ -813,6 +846,8 @@
       if (e.target.closest("[data-logo]")) { loGo(); return; }
       var lr = e.target.closest("[data-lorm]");
       if (lr) { loRemove(lr.dataset.lorm); loRefresh(); return; }
+      var qa = e.target.closest("[data-qa]");
+      if (qa) { e.stopPropagation(); loQuick(qa.dataset.qa); return; }
       var ch = e.target.closest(".chip[data-i]");
       if (ch) openItem(items[+ch.dataset.i].cls);
     };
