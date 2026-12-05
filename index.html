@@ -65,6 +65,21 @@
   .stab { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; white-space: nowrap; text-decoration: none; color: var(--text); }
   .stab:hover { border-color: var(--brass-dim); }
   .stab.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; margin-left: auto; }
+  /* ---------- bloody tabs ---------- */
+  .tab, .stab { position: relative; transition: border-color .2s, box-shadow .25s, color .2s, background .2s; }
+  .tab::after, .stab::after { content: ""; position: absolute; left: 50%; top: calc(100% - 2px); width: 6px; height: 0; margin-left: -3px; background: linear-gradient(180deg, #a3201c, #d23a31); border-radius: 0 0 4px 4px; opacity: 0; transition: height .35s cubic-bezier(.5,1.6,.5,1), opacity .2s; pointer-events: none; }
+  .tab:hover, .stab:hover { border-color: var(--blood-bright); color: #f3e0dc; box-shadow: 0 0 0 1px rgba(210,58,49,.25), 0 6px 18px rgba(163,32,28,.35); }
+  .tab:hover::after, .stab:hover::after { height: 9px; opacity: 1; }
+  .tab.on, .stab.on { box-shadow: 0 0 14px rgba(201,162,76,.45), inset 0 -2px 0 rgba(163,32,28,.55); animation: tabEmber 2.8s ease-in-out infinite; }
+  .tab.on::after, .stab.on::after { height: 11px; opacity: 1; width: 7px; margin-left: -3.5px; background: linear-gradient(180deg, #8a1714, #d23a31); animation: tabDrip 3.2s ease-in-out infinite; }
+  @keyframes tabEmber { 0%, 100% { box-shadow: 0 0 10px rgba(201,162,76,.35), inset 0 -2px 0 rgba(163,32,28,.55); } 50% { box-shadow: 0 0 20px rgba(210,58,49,.55), inset 0 -2px 0 rgba(210,58,49,.8); } }
+  @keyframes tabDrip { 0%, 100% { height: 8px; } 55% { height: 14px; } 70% { height: 9px; } }
+  .tab.hot, .stab.hot { border-color: var(--blood-bright); color: #fff1ec; background: linear-gradient(110deg, rgba(163,32,28,.55) 0%, rgba(163,32,28,.2) 40%, rgba(255,190,120,.35) 50%, rgba(163,32,28,.2) 60%, rgba(163,32,28,.55) 100%); background-size: 260% 100%; animation: tabShine 3.4s linear infinite; font-weight: 600; }
+  .tab.hot.on, .stab.hot.on { background: var(--brass); color: #17130a; animation: tabEmber 2.8s ease-in-out infinite; }
+  .tab.hot b, .stab.hot b { font-size: 10px; letter-spacing: .08em; background: #d23a31; color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+  @keyframes tabShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+  nav.sitenav { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--blood) 15%, var(--blood-bright) 50%, var(--blood) 85%, transparent) 1; }
+  @media (prefers-reduced-motion: reduce) { .tab, .stab, .tab::after, .stab::after { animation: none !important; transition: none; } }
   .framed nav.sitenav, .framed .hbtns { display: none; }
 
   /* Controls */
@@ -167,7 +182,7 @@
   @media (max-width: 760px) {
     .brand h1.logo img { height: 50px; }
     .brand h1.logo .pt { font-size: 26px; padding-bottom: 4px; }
-    nav.sitenav .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    nav.sitenav .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 16px; }
     nav.sitenav .wrap::-webkit-scrollbar { display: none; }
     .stab.on { margin-left: 0; }
     .brand h1 { font-size: 30px; }
@@ -203,6 +218,7 @@
   </div>
   <nav class="sitenav" id="sitenav"><div class="wrap">
     <a class="stab" href="https://brazzblood.github.io/#home" target="_top">Home</a>
+    <a class="stab hot" href="https://brazzblood.github.io/#guide" target="_top">Site Guide<b>NEW</b></a>
     <a class="stab" href="https://brazzblood.github.io/#new" target="_top">New Here</a>
     <a class="stab" href="https://brazzblood.github.io/#rules" target="_top">Rules</a>
     <a class="stab" href="https://brazzblood.github.io/#building" target="_top">Base Building</a>
