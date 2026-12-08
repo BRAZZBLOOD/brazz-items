@@ -358,7 +358,7 @@
     items = D.items.map(function (it, i) {
       var s = {};
       if (it.s) Object.keys(it.s).forEach(function (fi) { s[D.fields[fi]] = it.s[fi]; });
-      var o = { i: i, cls: it.k, name: it.n, cat: D.cats[it.c], mod: D.mods[it.m] || "", s: s, d: it.d || "", t: it.t || {}, f: it.f || [] };
+      var o = { i: i, cls: it.k, name: it.n, cat: D.cats[it.c], mod: D.mods[it.m] || "", s: s, d: it.d || "", t: it.t || {}, tc: it.tc || {}, f: it.f || [] };
       if (it.b !== undefined) o.box = it.b;
       if (o.cat === "Tools Medical And Other" && isBook(o)) o.cat = "Books";
       o.price = num(s["Buy Price"]);
@@ -654,12 +654,24 @@
       }
     }
 
-    var slotKeys = Object.keys(it.t);
+    // slots: union of t (what fits) and tc (how many of that slot; 1 if only in t)
+    var slotKeys = Object.keys(it.t).concat(Object.keys(it.tc).filter(function (k) { return !it.t[k]; }));
+    var slotCount = function (si) { return +it.tc[si] || 1; };
+    var slotName = function (si) { var n = D.slots[si] || "Slot"; return it.cat === "Vehicles" && /^(shoulder|right shoulder slot)( \/ shoulder)?$/i.test(n) ? "Gun Slot" : n; };
     if (slotKeys.length) {
+      var STORE = /crate|barrel|case|chest|jerry|backpack|gun slot|shoulder|camo ?net|first ?aid|cooking|logs|planks|sheet ?metal|tarp|shovel|box/i;
+      var store = slotKeys.filter(function (si) { return STORE.test(slotName(si)); });
+      if (it.cat === "Vehicles" && store.length) {
+        var tally = {}; store.forEach(function (si) { var n = slotName(si); tally[n] = (tally[n] || 0) + slotCount(si); });
+        h += '<h3>Storage you can attach<span class="n">' + Object.keys(tally).reduce(function (a, k) { return a + tally[k]; }, 0) + " slots</span></h3>";
+        h += '<div class="chips">' + Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a] || a.localeCompare(b); }).map(function (n) { return '<span class="chip">' + (tally[n] > 1 ? tally[n] + "x " : "") + esc(n) + "</span>"; }).join("") + "</div>";
+      }
       var word = it.cat === "Vehicles" ? "Parts that fit" : "Attachments that fit";
-      h += "<h3>" + word + '<span class="n">' + it.takesCount.toLocaleString("en-US") + " items in " + slotKeys.length + " slot" + (slotKeys.length === 1 ? "" : "s") + "</span></h3>";
-      slotKeys.sort(function (a, b) { return D.slots[a].localeCompare(D.slots[b]); }).forEach(function (si) {
-        h += '<div class="slot"><div class="sn">' + esc(D.slots[si]) + " <span>(" + it.t[si].length + ")</span></div>" + chipList(it.t[si], "t" + si) + "</div>";
+      var nSlots = slotKeys.reduce(function (a, si) { return a + slotCount(si); }, 0);
+      h += "<h3>" + word + '<span class="n">' + it.takesCount.toLocaleString("en-US") + " items in " + nSlots + " slot" + (nSlots === 1 ? "" : "s") + "</span></h3>";
+      slotKeys.sort(function (a, b) { return slotName(a).localeCompare(slotName(b)); }).forEach(function (si) {
+        var c = slotCount(si), list = it.t[si] || [];
+        h += '<div class="slot"><div class="sn">' + (c > 1 ? c + "x " : "") + esc(slotName(si)) + (list.length ? " <span>(" + list.length + " fit)</span>" : "") + "</div>" + (list.length ? chipList(list, "t" + si) : "") + "</div>";
       });
     }
 
