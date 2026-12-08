@@ -657,9 +657,9 @@
     // slots: union of t (what fits) and tc (how many of that slot; 1 if only in t)
     var slotKeys = Object.keys(it.t).concat(Object.keys(it.tc).filter(function (k) { return !it.t[k]; }));
     var slotCount = function (si) { return +it.tc[si] || 1; };
-    var slotName = function (si) { var n = D.slots[si] || "Slot"; return it.cat === "Vehicles" && /^(shoulder|right shoulder slot)( \/ shoulder)?$/i.test(n) ? "Gun Slot" : n; };
+    var slotName = function (si) { var n = D.slots[si] || "Slot"; if (it.cat !== "Vehicles") return n; if (/^(shoulder|right shoulder slot)( \/ shoulder)?$/i.test(n)) return "Gun Slot"; if (/^back$/i.test(n)) return "Backpack"; return n; };
     if (slotKeys.length) {
-      var STORE = /crate|barrel|case|chest|jerry|backpack|gun slot|shoulder|camo ?net|first ?aid|cooking|logs|planks|sheet ?metal|tarp|shovel|box/i;
+      var STORE = /crate|barrel|case|chest|jerry|backpack|gun slot|shoulder|camo ?net|first ?aid|cooking|\blogs?\b|\bplanks?\b|sheet ?metal|tarp|shovel|box/i;
       var store = slotKeys.filter(function (si) { return STORE.test(slotName(si)); });
       if (it.cat === "Vehicles" && store.length) {
         var tally = {}; store.forEach(function (si) { var n = slotName(si); tally[n] = (tally[n] || 0) + slotCount(si); });
