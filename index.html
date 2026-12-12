@@ -120,7 +120,7 @@
   .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; vertical-align: 1px; }
   .badge.loot { border-color: #4a5a33; color: #a9c487; }
   .badge.trader { border-color: var(--brass-dim); color: var(--brass); }
-  .more { margin: 16px auto 0; display: block; background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 9px 20px; cursor: pointer; }
+  .more { margin: 16px auto 0; display: block; background: transparent; border: 1px solid var(--brass-dim); color: var(--brass); border-radius: 999px; padding: 9px 20px; cursor: pointer; } .more[hidden] { display: none; }
   .empty, .loading { text-align: center; color: var(--muted); padding: 60px 0; }
 
   /* Detail panel */
@@ -203,6 +203,25 @@
   .wb .wbp { display: block; margin-top: 3px; color: var(--muted, #a59c8a); font-size: 12.5px; }
   .wb .wbp b { color: var(--brass, #c9a24c); font-weight: 600; }
   .wbn { font-size: 12px; color: #7c7465; margin: 6px 0 0; }
+  .cmpbtn { margin-left: 8px; background: transparent; border: 1px solid var(--brass-dim, #6b5a33); color: var(--brass); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .cmpbtn.on { background: var(--brass); color: #17130a; }
+  .ctray { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: var(--panel, #1b1813); border: 1px solid var(--brass); border-radius: 999px; padding: 8px 10px 8px 16px; display: none; align-items: center; gap: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); max-width: calc(100% - 24px); font-size: 14px; }
+  .ctray.on { display: flex; }
+  .ctray .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  .ctray button { background: var(--brass); color: #17130a; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .ctray button.gh { background: transparent; color: var(--brass); border: 1px solid var(--brass); font-weight: 400; }
+  .cview { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.7); display: none; align-items: flex-start; justify-content: center; overflow: auto; padding: 30px 10px; }
+  .cview.on { display: flex; }
+  .cview .box { background: var(--panel, #1b1813); border: 1px solid var(--brass); border-radius: 12px; padding: 16px 18px; width: min(980px, 100%); }
+  .cview h2 { margin: 0 0 4px; color: var(--brass); }
+  .cview table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  .cview th, .cview td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cview th { color: var(--brass); }
+  .cview td.k { color: var(--muted, #9a917f); white-space: nowrap; }
+  .cview td.best { color: #a9c487; font-weight: 600; }
+  .cview .x { background: none; border: 0; color: var(--muted, #9a917f); cursor: pointer; font-size: 13px; padding: 0 0 0 6px; }
+  .cview .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cview .top button { background: transparent; color: var(--brass); border: 1px solid var(--brass); border-radius: 999px; padding: 5px 14px; font: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -273,6 +292,8 @@
 
 <div class="shade" id="shade"></div>
 <aside class="panel" id="panel" aria-hidden="true"></aside>
+<div class="ctray" id="ctray"><span class="nm" id="ctrayNames"></span><button id="ctrayGo">Compare</button><button class="gh" id="ctrayClear">Clear</button></div>
+<div class="cview" id="cview"><div class="box" id="cviewBox"></div></div>
 
 <script>
 (function () {
@@ -363,7 +384,7 @@
       if (o.cat === "Tools Medical And Other" && isBook(o)) o.cat = "Books";
       o.price = num(s["Buy Price"]);
       o.trader = !!s["Sold At"];
-      var tc = s["Trader Category"] || "", dm = /^(.*?)['’]s Donor Gear$/i.exec(tc);
+      var tc = s["Trader Category"] || "", dm = /^(.*?)(?:['’]s)? Donor Gear$/i.exec(tc);
       o.donor = dm ? dm[1].trim() : "";
       o.armour = o.cat === "Clothing And Armour" && isNum(s["Bullet Protection %"]) && +s["Bullet Protection %"] > 0;
       o.backpack = o.cat === "Clothing And Armour" && !o.armour && /^back$/i.test(String(s["Worn Slot"] || ""));
@@ -583,7 +604,7 @@
     }
     $("list").innerHTML = filtered.slice(0, shown).map(rowHtml).join("");
     $("more").hidden = shown >= n;
-    $("more").textContent = "Show more (" + (n - shown).toLocaleString("en-US") + " left)";
+    $("more").textContent = "Show more (" + Math.max(0, n - shown).toLocaleString("en-US") + " left)";
   }
 
   // ----- Item panel -----
@@ -617,7 +638,7 @@
     if (s.Size) h += '<div class="fact"><div class="k">Size in inventory</div><div class="v">' + esc(s.Size) + "</div></div>";
     if (s["Weight (g)"]) h += '<div class="fact"><div class="k">Weight</div><div class="v">' + esc(fmt(s["Weight (g)"])) + " g</div></div>";
     h += "</div>";
-    h += '<div class="lobtn">' + loBtn(it.cls) + "</div>";
+    h += '<div class="lobtn">' + loBtn(it.cls) + "</div>" + '<div style="margin:6px 0 2px" id="cmpWrap">' + cmpBtn(it) + "</div>";
     var wb = whereBuy(it);
     if (wb.length) h += "<h3>Where to buy it<span class=\"n\">tap a trader to see it on the map and its full menu</span></h3><div class=\"where\">" + wb.map(function (w) {
       var pr = PRow ? atPlace(PRow, w) : null;
@@ -767,6 +788,62 @@
   // ----- Loadout: one system. Items go into the Loadout Builder on the home page (same saved list) -----
   var LB_URL = "https://brazzblood.github.io/#loadout";
   function loItem(c) { for (var x = 0; x < items.length; x++) if (items[x].cls === c) return items[x]; return null; }
+  // ---------- Compare: pick up to 4 items and see them side by side ----------
+  function cmpGet() { try { var v = JSON.parse(localStorage.getItem("brazzCompare") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return CMP_MEM; } }
+  var CMP_MEM = [];
+  function cmpSet(v) { CMP_MEM = v; try { localStorage.setItem("brazzCompare", JSON.stringify(v)); } catch (e) {} cmpTray(); }
+  function cmpHas(c) { return cmpGet().some(function (k) { return String(k).toLowerCase() === c.toLowerCase(); }); }
+  // Only items of the same kind can be compared (guns with guns, tents with tents)
+  function cmpKind() { var L = cmpGet().map(loItem).filter(Boolean); return L.length ? L[0].cat : ""; }
+  function cmpBtn(it) {
+    var k = cmpKind(), lab = catLabel(it.cat).toLowerCase();
+    if (cmpHas(it.cls)) return '<button class="cmpbtn on" data-cmp="' + esc(it.cls) + '">In compare (tap to remove)</button>';
+    if (k && k !== it.cat) return '<button class="cmpbtn" data-cmp="' + esc(it.cls) + '" data-cnew="1">Compare with other ' + esc(lab) + ' instead</button><span style="font-size:12px;color:var(--muted,#9a917f);margin-left:8px">You\'re comparing ' + esc(catLabel(k).toLowerCase()) + ". Only the same kind of item can be compared.</span>";
+    return '<button class="cmpbtn" data-cmp="' + esc(it.cls) + '">Compare with other ' + esc(lab) + "</button>";
+  }
+  function cmpToggle(c, fresh) {
+    var it = loItem(c); if (!it) return;
+    var L = cmpGet().filter(function (k) { return loItem(k); });
+    if (cmpHas(c)) L = L.filter(function (k) { return String(k).toLowerCase() !== c.toLowerCase(); });
+    else if (fresh || (L.length && loItem(L[0]).cat !== it.cat)) { if (!fresh) { loToast("Only the same kind of item can be compared."); return; } L = [c]; loToast("Started a new compare with " + fullName(it) + ". Add more " + catLabel(it.cat).toLowerCase() + " to see them side by side."); }
+    else { if (L.length >= 4) { loToast("You can compare up to 4. Remove one first."); return; } L.push(c); }
+    cmpSet(L);
+    var w = document.getElementById("cmpWrap"); if (w && state.item) { var cur = loItem(state.item); if (cur) w.innerHTML = cmpBtn(cur); }
+  }
+  function cmpTray() {
+    var L = cmpGet().map(loItem).filter(Boolean);
+    $("ctray").classList.toggle("on", L.length > 0);
+     $("ctrayNames").textContent = "Compare " + (L.length ? catLabel(L[0].cat).toLowerCase() : "") + " (" + L.length + "): " + L.map(fullName).join(", ") + (L.length < 2 ? "  (add one more)" : "");
+    $("ctrayGo").disabled = L.length < 2; $("ctrayGo").style.opacity = L.length < 2 ? ".5" : "1";
+  }
+  function cmpPrice(it) {
+    var r = priceRow(it);
+    if (it.trader && r) return money(r[0], r[3] ? r[0] : Math.max(r[0], r[1]));
+    if (it.trader && it.s["Buy Price"]) return fmt(it.s["Buy Price"]);
+    return it.trader ? "Sold at a trader" : "Loot only";
+  }
+  function cmpShow() {
+    var L = cmpGet().map(loItem).filter(Boolean); if (L.length < 2) return;
+    var rows = [["Trader price", L.map(cmpPrice), null], ["Type", L.map(function (it) { return catLabel(it.cat) + (it.s.Group ? " · " + it.s.Group : ""); }), null], ["Mod", L.map(function (it) { return it.mod || "Vanilla"; }), null]];
+    if (L.some(function (it) { return it.s.Size; })) rows.push(["Size in inventory", L.map(function (it) { return it.s.Size || ""; }), null]);
+    STAT_ORDER.forEach(function (f) {
+      if (!L.some(function (it) { return it.s[f] !== undefined && it.s[f] !== ""; })) return;
+      rows.push([f + (LOWER_BETTER[f] ? " (" + LOWER_BETTER[f] + ")" : ""), L.map(function (it) { return it.s[f] !== undefined ? fmt(it.s[f]) : ""; }), f]);
+    });
+    ["Fire Modes", "Rounds", "Worn Slot", "Fits Slot", "Zeroing (m)"].forEach(function (f) { if (L.some(function (it) { return it.s[f]; })) rows.push([f, L.map(function (it) { return it.s[f] || ""; }), null]); });
+    var h = '<div class="top"><h2>Compare</h2><button id="cviewClose">Close</button></div><div style="overflow:auto"><table><tr><th></th>' +
+      L.map(function (it) { return '<th><a href="#" data-copen="' + esc(it.cls) + '" style="color:inherit">' + esc(fullName(it)) + '</a><button class="x" data-cdel="' + esc(it.cls) + '" title="Remove">✕</button></th>'; }).join("") + "</tr>";
+    rows.forEach(function (r) {
+      var best = null, f = r[2];
+      if (f) {
+        var ns = L.map(function (it) { var n = parseFloat(it.s[f]); return isNaN(n) ? null : n; }).filter(function (n) { return n !== null; });
+        if (ns.length > 1 && ns.some(function (n) { return n !== ns[0]; })) best = (LOWER_BETTER[f] || f === "Weight (g)") ? Math.min.apply(null, ns) : Math.max.apply(null, ns);
+      }
+      h += '<tr><td class="k">' + esc(r[0]) + "</td>" + r[1].map(function (v, i) { var n = f ? parseFloat(L[i].s[f]) : NaN; return "<td" + (best !== null && n === best ? ' class="best"' : "") + ">" + esc(v) + "</td>"; }).join("") + "</tr>";
+    });
+    h += '</table></div><p style="font-size:13px;color:var(--muted,#9a917f);margin:10px 0 0">Green is the best number in each row (lightest for weight). Tap a name to open that item.</p>';
+    $("cviewBox").innerHTML = h; $("cview").classList.add("on");
+  }
   function loBtn(c) {
     return loHas(c)
       ? '<button class="btn-lo" data-logo="1">In your loadout: show the Loadout Builder</button> <button class="lorm" data-lorm="' + esc(c) + '">Remove</button>'
@@ -860,7 +937,7 @@
     $("sort").onchange = function () { state.sort = this.value; render(); };
     $("cats").onclick = function (e) { var b = e.target.closest(".cat"); if (!b) return; state.cat = b.dataset.cat; state.group = ""; render(); window.scrollTo({ top: 0 }); };
     $("list").onclick = function (e) { var r = e.target.closest(".row"); if (r) openItem(items[+r.dataset.i].cls); };
-    $("more").onclick = function () { shown += PAGE_SIZE * 2; drawList(); };
+    $("more").onclick = function () { shown = Math.min(shown + PAGE_SIZE * 2, filtered.length); drawList(); };
     $("shade").onclick = function () { closeItem(); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeItem(); });
     $("panel").onclick = function (e) {
@@ -871,6 +948,8 @@
       var srch = e.target.closest("[data-search]");
       if (srch) { state.q = srch.dataset.search; state.cat = ""; state.group = ""; state.item = ""; render(); return; }
       if (e.target.closest("#backBtn")) { openItem.back = true; openItem(BACK.pop()); return; }
+      var cm = e.target.closest("[data-cmp]");
+      if (cm) { cmpToggle(cm.dataset.cmp, !!cm.dataset.cnew); return; }
       var lo = e.target.closest("[data-lo]");
       if (lo) { loAdd(lo.dataset.lo); loRefresh(); return; }
       if (e.target.closest("[data-logo]")) { loGo(); return; }
@@ -882,6 +961,15 @@
       if (ch) openItem(items[+ch.dataset.i].cls);
     };
     window.addEventListener("hashchange", function () { if (writing) return; readHash(); render(); });
+    $("ctrayGo").onclick = cmpShow;
+    $("ctrayClear").onclick = function () { cmpSet([]); var w = document.getElementById("cmpWrap"); if (w && state.item) { var cur = loItem(state.item); if (cur) w.innerHTML = cmpBtn(cur); } };
+    $("cview").onclick = function (e) {
+      if (e.target === this || e.target.closest("#cviewClose")) { this.classList.remove("on"); return; }
+      var d = e.target.closest("[data-cdel]"); if (d) { cmpToggle(d.dataset.cdel); if (cmpGet().length >= 2) cmpShow(); else this.classList.remove("on"); return; }
+      var o = e.target.closest("[data-copen]"); if (o) { e.preventDefault(); this.classList.remove("on"); openItem(o.dataset.copen); }
+    };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("cview").classList.remove("on"); });
+    cmpTray();
   }
 })();
 </script>
