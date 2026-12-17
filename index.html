@@ -100,6 +100,13 @@
   .cat.on { background: var(--brass); border-color: var(--brass); color: #17130a; font-weight: 600; }
   .cat.on .n { color: #3d321a; }
   .resultinfo { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .cals { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .cals[hidden] { display: none; }
+  .cal { flex: none; background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13px; white-space: nowrap; color: inherit; }
+  .cal .n { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .cal:hover { border-color: var(--brass-dim); }
+  .cal.on { background: var(--blood); border-color: var(--blood-bright); color: #fff; font-weight: 600; }
+  .cal.on .n { color: #f1d0cc; }
 
   /* List */
   main .wrap { padding-top: 14px; padding-bottom: 60px; }
@@ -195,6 +202,8 @@
     .controls { position: static; }
     .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .cats::-webkit-scrollbar { display: none; }
+    .cals { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .cals::-webkit-scrollbar { display: none; }
     .searchrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .search { grid-column: 1 / -1; }
     select { max-width: none; min-width: 0; width: 100%; padding: 10px 8px; font-size: 14px; }
@@ -385,6 +394,7 @@
       <button class="cmptop" id="cmpTop" type="button">Compare</button>
     </div>
     <div class="cats" id="cats"></div>
+    <div class="cals" id="cals" hidden></div>
     <div class="resultinfo" id="resultinfo"></div>
   </div>
 </div>
@@ -619,13 +629,45 @@
     $("sort").innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === state.sort ? " selected" : "") + ">Sort: " + esc(o[1]) + "</option>"; }).join("");
   }
 
+  // Calibres: Guns and Magazines group by calibre. Mods name the same round differently
+  // (".50 BMG" / "50 BMG", ".338 LM" / "338"), so those are merged into one calibre.
+  function isCalCat(c) { return c === "Guns" || c === "Magazines"; }
+  var calCache = {};
+  function calNorm(g) { return String(g).toLowerCase().replace(/\brounds?\b|\bammo\b/g, "").replace(/\u00d7/g, "x").replace(/mm/g, "").replace(/[^a-z0-9x]/g, ""); }
+  function calInfo(cat) {
+    if (calCache[cat]) return calCache[cat];
+    var raw = {};
+    items.forEach(function (it) { if (it.cat === cat && it.s.Group) raw[it.s.Group] = (raw[it.s.Group] || 0) + 1; });
+    var norms = {};
+    Object.keys(raw).forEach(function (g) { var n = calNorm(g) || g; (norms[n] = norms[n] || []).push(g); });
+    var into = {};
+    Object.keys(norms).forEach(function (a) {
+      if (!/^\d+$/.test(a)) return;
+      var c = Object.keys(norms).filter(function (b) { return b !== a && b.indexOf(a) === 0 && /^[a-wyz]/.test(b.slice(a.length)); });
+      if (c.length) into[a] = c.sort(function (x, y) { var cx = 0, cy = 0; norms[x].forEach(function (g) { cx += raw[g]; }); norms[y].forEach(function (g) { cy += raw[g]; }); return cy - cx; })[0];
+    });
+    var keyOf = {}, label = {}, count = {};
+    Object.keys(norms).forEach(function (n) {
+      var k = into[n] || n;
+      norms[n].forEach(function (g) { keyOf[g] = k; count[k] = (count[k] || 0) + raw[g]; });
+    });
+    Object.keys(count).forEach(function (k) {
+      var names = Object.keys(keyOf).filter(function (g) { return keyOf[g] === k; });
+      names.sort(function (x, y) { return ((y.charAt(0) === ".") - (x.charAt(0) === ".")) || (y.length - x.length) || (raw[y] - raw[x]); });
+      label[k] = names[0];
+    });
+    return (calCache[cat] = { keyOf: keyOf, label: label, count: count });
+  }
+  function groupKey(it) { return isCalCat(it.cat) ? calInfo(it.cat).keyOf[it.s.Group] : it.s.Group; }
+
   function groupOptions() {
-    var g = {};
-    items.forEach(function (it) { if ((!state.cat || it.cat === state.cat) && it.s.Group) g[it.s.Group] = (g[it.s.Group] || 0) + 1; });
-    var keys = Object.keys(g).sort();
+    var g = {}, lab = {};
+    if (isCalCat(state.cat)) { var ci = calInfo(state.cat); g = ci.count; lab = ci.label; }
+    else items.forEach(function (it) { if ((!state.cat || it.cat === state.cat) && it.s.Group) g[it.s.Group] = (g[it.s.Group] || 0) + 1; });
+    var keys = Object.keys(g).sort(function (a, b) { return String(lab[a] || a).localeCompare(String(lab[b] || b)); });
     if (state.group && !g[state.group]) state.group = "";
     var gWord = state.cat === "Guns" || state.cat === "Magazines" ? "Every caliber" : "Every type";
-    $("group").innerHTML = '<option value="">' + gWord + '</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.group ? " selected" : "") + ">" + esc(k) + " (" + g[k] + ")</option>"; }).join("");
+    $("group").innerHTML = '<option value="">' + gWord + '</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.group ? " selected" : "") + ">" + esc(lab[k] || k) + " (" + g[k] + ")</option>"; }).join("");
     $("group").hidden = keys.length < 2;
   }
 
@@ -640,7 +682,7 @@
       if (state.kind === "armour" && (it.cat !== "Clothing And Armour" || !it.armour)) return false;
       if (state.kind === "clothing" && (it.cat !== "Clothing And Armour" || it.armour || it.backpack)) return false;
       if (state.kind === "backpacks" && !it.backpack) return false;
-      if (state.group && it.s.Group !== state.group) return false;
+      if (state.group && groupKey(it) !== state.group) return false;
       for (var w = 0; w < words.length; w++) if (it.hay.indexOf(words[w]) < 0) return false;
       return true;
     });
@@ -671,6 +713,17 @@
       keys.map(function (k) { return '<button class="cat' + (state.cat === k ? " on" : "") + '" data-cat="' + esc(k) + '">' + esc(catLabel(k)) + '<span class="n">' + counts[k].toLocaleString("en-US") + "</span></button>"; }).join("");
   }
 
+  // calibre chips under the category row (Guns, Magazines)
+  function renderCals() {
+    var el = $("cals");
+    if (!isCalCat(state.cat)) { el.hidden = true; el.innerHTML = ""; return; }
+    var ci = calInfo(state.cat), keys = Object.keys(ci.count).sort(function (a, b) { return (ci.count[b] - ci.count[a]) || ci.label[a].localeCompare(ci.label[b]); });
+    if (keys.length < 2) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = '<button class="cal' + (state.group ? "" : " on") + '" data-g="">Every caliber</button>' +
+      keys.map(function (k) { return '<button class="cal' + (state.group === k ? " on" : "") + '" data-g="' + esc(k) + '">' + esc(ci.label[k].replace(/ Rounds$/, "")) + '<span class="n">' + ci.count[k] + "</span></button>"; }).join("");
+  }
+
   function priceHtml(it) {
     if (it.trader && it.s["Buy Price"]) return fmt(it.s["Buy Price"]) + "<small>trader price</small>";
     if (it.trader) return "<small>sold at trader</small>";
@@ -695,6 +748,7 @@
   function render() {
     renderCats();
     groupOptions();
+    renderCals();
     sortOptions();
     $("q").value = state.q; $("where").value = state.where; $("mod").value = state.mod; $("donor").value = state.donor;
     $("kind").hidden = state.cat !== "Clothing And Armour"; if ($("kind").hidden) state.kind = ""; $("kind").value = state.kind;
@@ -1055,6 +1109,7 @@
     $("donor").onchange = function () { state.donor = this.value; render(); };
     $("kind").onchange = function () { state.kind = this.value; if ((state.kind === "backpacks" || state.kind === "clothing") && state.sort === "name") state.sort = "s:Cargo Slots"; render(); };
     $("group").onchange = function () { state.group = this.value; render(); };
+    $("cals").onclick = function (e) { var b = e.target.closest(".cal"); if (!b) return; var g = b.dataset.g; state.group = (g && state.group === g) ? "" : g; render(); };
     $("sort").onchange = function () { state.sort = this.value; render(); };
     $("cats").onclick = function (e) { var b = e.target.closest(".cat"); if (!b) return; state.cat = b.dataset.cat; state.group = ""; render(); window.scrollTo({ top: 0 }); };
     $("list").onclick = function (e) { var r = e.target.closest(".row"); if (r) openItem(items[+r.dataset.i].cls); };
