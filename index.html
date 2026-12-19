@@ -633,11 +633,25 @@
   // (".50 BMG" / "50 BMG", ".338 LM" / "338"), so those are merged into one calibre.
   function isCalCat(c) { return c === "Guns" || c === "Magazines"; }
   var calCache = {};
+  // tidy names: same round under a different mod name, or a joke/odd name
+  var CAL_ALIAS = {
+    ".338 lapua magnum rounds": ".338 LM", ".338 lapua magnum": ".338 LM",
+    ".408 pope cheytac": ".408 CheyTac",
+    "300 blackout": ".300 AAC",
+    "4.6x30mm armor-piercing rounds": "4.6x30mm",
+    "12.7x55": "12.7x55mm", "12.7x55mm sts-130pt": "12.7x55mm",
+    "50beowulf": ".50 Beowulf",
+    "paintballs (green)": "Paintball", "12ga paint-shot shells (pink)": "Paint-shot shells",
+    "12ga 00 buckshots": "12 gauge",
+    "sabot rounds": "SABOT", "bolt": "Crossbow bolt", "bolts": "Crossbow bolt",
+    "magical taser bullets. do not ingest.": "Taser"
+  };
+  function calAlias(g) { var k = String(g).trim().toLowerCase(); return CAL_ALIAS[k] || String(g).trim(); }
   function calNorm(g) { return String(g).toLowerCase().replace(/\brounds?\b|\bammo\b/g, "").replace(/\u00d7/g, "x").replace(/mm/g, "").replace(/[^a-z0-9x]/g, ""); }
   function calInfo(cat) {
     if (calCache[cat]) return calCache[cat];
     var raw = {};
-    items.forEach(function (it) { if (it.cat === cat && it.s.Group) raw[it.s.Group] = (raw[it.s.Group] || 0) + 1; });
+    items.forEach(function (it) { if (it.cat === cat && it.s.Group) { var a = calAlias(it.s.Group); raw[a] = (raw[a] || 0) + 1; } });
     var norms = {};
     Object.keys(raw).forEach(function (g) { var n = calNorm(g) || g; (norms[n] = norms[n] || []).push(g); });
     var into = {};
@@ -658,7 +672,8 @@
     });
     return (calCache[cat] = { keyOf: keyOf, label: label, count: count });
   }
-  function groupKey(it) { return isCalCat(it.cat) ? calInfo(it.cat).keyOf[it.s.Group] : it.s.Group; }
+  function groupKey(it) { return isCalCat(it.cat) ? calInfo(it.cat).keyOf[calAlias(it.s.Group)] : it.s.Group; }
+  function groupLabel(it) { return isCalCat(it.cat) ? calInfo(it.cat).label[groupKey(it)].replace(/ Rounds$/, "") : it.s.Group; }
 
   function groupOptions() {
     var g = {}, lab = {};
@@ -741,7 +756,7 @@
     if (it.box !== undefined) extra = " · box of " + items[it.box].name;
     else if (boxesOf[it.i].length) extra += " · comes in " + boxesOf[it.i].length + (boxesOf[it.i].length === 1 ? " box" : " boxes");
     return '<button class="row" data-i="' + it.i + '"><div><div class="nm">' + esc(it.name) + varHtml(it) + '</div><div class="sub">' +
-      (state.cat ? "" : esc(catLabel(it.cat)) + " · ") + esc(it.mod || "Vanilla") + (it.donor ? " · " + esc(it.donor) + "'s donor gear" : "") + (it.s.Group && state.cat ? " · " + esc(it.s.Group) : "") + esc(extra) + "</div></div>" +
+      (state.cat ? "" : esc(catLabel(it.cat)) + " · ") + esc(it.mod || "Vanilla") + (it.donor ? " · " + esc(it.donor) + "'s donor gear" : "") + (it.s.Group && state.cat ? " · " + esc(groupLabel(it)) : "") + esc(extra) + "</div></div>" +
       '<div class="minis">' + minis + '</div><div class="price">' + priceHtml(it) + "</div></button>";
   }
 
