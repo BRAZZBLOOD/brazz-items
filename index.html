@@ -459,7 +459,7 @@
     "Blast Damage", "Blast Radius (m)", "Blast Reach (m)", "Fullness Index", "Digestibility",
     "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
   ];
-  // Items with a picture: the file is pics/CLASSNAME.jpg in this repo. Add a class name here to show its picture.
+  // Items with a picture: the file is CLASSNAME.jpg in the main folder of this repo. Add a class name here to show its picture.
   var PICS = { "BRAZZ_BLOODBIDDER": "On and the back", "BRAZZ_BLOODBIDDER_BLACK_BLUE": "", "BRAZZ_BLOODBIDDER_CAMO": "", "BRAZZ_BLOODBIDDER_GOLD": "", "BRAZZ_BLOODBIDDER_SNOW": "", "BRAZZ_BLOODBIDDER_DESERT": "", "BRAZZ_BLOODBIDDER_TOXIC": "", "BRAZZ_BLOODBIDDER_BLACK_PINK": "", "BRAZZ_BLOODBIDDER_CARBON": "", "BRAZZ_BLOODBIDDER_BLOODY": "" };
   var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1, "Values From": 1, "Min Stock": 1, "Max Stock": 1, "Sell Price Percent": 1 };
 
@@ -818,7 +818,7 @@
     h += '<div class="phead"><div>' + (prev ? '<button class="pback" id="backBtn">&larr; Back to ' + esc(fullName(prev)) + "</button>" : "") + '<div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
       '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
-    if (Object.prototype.hasOwnProperty.call(PICS, it.cls)) h += '<div class="ipic"><img src="pics/' + encodeURIComponent(it.cls) + '.jpg" alt="' + esc(it.name) + '" width="592" height="544" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + esc(PICS[it.cls] || "Front and back") + "</span></div>";
+    if (Object.prototype.hasOwnProperty.call(PICS, it.cls)) h += '<div class="ipic"><img src="' + encodeURIComponent(it.cls) + '.jpg" alt="' + esc(it.name) + '" width="592" height="544" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + esc(PICS[it.cls] || "Front and back") + "</span></div>";
     h += '<div class="facts">';
     h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (PRow ? esc(money(PRow[0], PRow[3] ? PRow[0] : Math.max(PRow[0], PRow[1]))) : s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
     if (s["Trader Category"]) h += '<div class="fact"><div class="k">Trader section</div><div class="v">' + esc(s["Trader Category"]) + "</div></div>";
