@@ -149,6 +149,9 @@
   .fact .k { color: var(--muted); font-size: 11.5px; }
   .fact .v { font-weight: 600; margin-top: 2px; word-break: break-word; }
   .fact.price .v { color: var(--brass); font-family: Oswald, sans-serif; font-size: 19px; font-weight: 500; }
+  .ipic { margin: 0 0 16px; text-align: center; background: #10140d; border: 1px solid var(--line, #2a2620); border-radius: 10px; padding: 8px; }
+  .ipic img { display: block; max-width: 100%; max-height: 320px; width: auto; height: auto; margin: 0 auto; border-radius: 6px; }
+  .ipic span { display: block; font-size: 12px; color: #9a917f; margin-top: 6px; }
   .desc { color: #cfc8b8; background: var(--panel); border-left: 3px solid var(--blood); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; font-size: 14px; }
   h3 { font-family: Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: var(--brass); margin: 22px 0 10px; font-weight: 600; }
   h3 .n { color: var(--muted); font-family: Inter, sans-serif; letter-spacing: 0; text-transform: none; font-size: 12.5px; font-weight: 400; margin-left: 6px; }
@@ -456,6 +459,8 @@
     "Blast Damage", "Blast Radius (m)", "Blast Reach (m)", "Fullness Index", "Digestibility",
     "Seats", "Fuel Tank (L)", "Cargo Slots", "Durability", "Melee Damage", "Heavy Melee Damage", "Quantity", "Weight (g)"
   ];
+  // Items with a picture: the file is pics/CLASSNAME.jpg in this repo. Add a class name here to show its picture.
+  var PICS = { "BRAZZ_BLOODBIDDER": "On and the back", "BRAZZ_BLOODBIDDER_BLACK_BLUE": "", "BRAZZ_BLOODBIDDER_CAMO": "", "BRAZZ_BLOODBIDDER_GOLD": "", "BRAZZ_BLOODBIDDER_SNOW": "", "BRAZZ_BLOODBIDDER_DESERT": "", "BRAZZ_BLOODBIDDER_TOXIC": "", "BRAZZ_BLOODBIDDER_BLACK_PINK": "", "BRAZZ_BLOODBIDDER_CARBON": "", "BRAZZ_BLOODBIDDER_BLOODY": "" };
   var HIDE_INFO = { "Box Of": 1, "Takes Rounds": 1, "Loads Into Magazines": 1, "Buy Price": 1, "Sold At": 1, "Trader Category": 1, "Built On": 1, "Size": 1, "Group": 1, "Values From": 1, "Min Stock": 1, "Max Stock": 1, "Sell Price Percent": 1 };
 
   // ----- State -----
@@ -813,6 +818,7 @@
     h += '<div class="phead"><div>' + (prev ? '<button class="pback" id="backBtn">&larr; Back to ' + esc(fullName(prev)) + "</button>" : "") + '<div class="cls">' + esc(catLabel(it.cat)) + " · " + esc(it.mod || "Vanilla") + "</div><h2>" + esc(it.name) + varHtml(it) + '</h2><div class="cls">' + esc(it.cls) +
       '<button class="copy" data-copy="' + esc(it.cls) + '">copy</button></div></div><button class="close" id="closeBtn" aria-label="Close">×</button></div><div class="pbody">';
 
+    if (Object.prototype.hasOwnProperty.call(PICS, it.cls)) h += '<div class="ipic"><img src="pics/' + encodeURIComponent(it.cls) + '.jpg" alt="' + esc(it.name) + '" width="592" height="544" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><span>' + esc(PICS[it.cls] || "Front and back") + "</span></div>";
     h += '<div class="facts">';
     h += '<div class="fact price"><div class="k">' + (it.trader ? "Trader price" : "Where to get it") + '</div><div class="v">' + (it.trader ? (PRow ? esc(money(PRow[0], PRow[3] ? PRow[0] : Math.max(PRow[0], PRow[1]))) : s["Buy Price"] ? esc(fmt(s["Buy Price"])) : "Sold at trader") : '<span style="color:#a9c487;font-family:Inter;font-size:15px;font-weight:600">Loot only</span>') + "</div></div>";
     if (s["Trader Category"]) h += '<div class="fact"><div class="k">Trader section</div><div class="v">' + esc(s["Trader Category"]) + "</div></div>";
